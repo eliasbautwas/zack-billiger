@@ -1,0 +1,1763 @@
+/* Shared component styles. Product-specific rules remain in the importing app. *//* ---------------------------------------------------------------------------
+ * Settings surface — same structure as before, tokenised.
+ * Tiles are separated by fill, never by a decorative outline; a 1px line is
+ * used only where it does work (input affordance, divider inside one card).
+ * ------------------------------------------------------------------------- */
+.settings-window {
+  container: settings / inline-size;
+  position: absolute;
+  inset: var(--ca-h-titlebar) 0 0;
+  z-index: 50;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: auto;
+  display: flex;
+  overflow: hidden;
+  border-radius: var(--ca-r-window);
+  background: rgb(var(--ca-bg));
+  color: rgb(var(--ca-fg));
+  font-size: var(--ca-fs-sm);
+}.settings-sidebar {
+  --rail-w: var(--ca-rail-labels);
+  width: var(--rail-w);
+  flex: 0 0 var(--rail-w);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: rgb(var(--ca-surface));
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--ca-scrollbar)) transparent;
+}/* Eine Scrollbar-Definition für die ganze Einstellungsfläche. Vorher stand
+ * dasselbe Rezept dreimal (Rail/Detail, Select-Menü, .scroll-thin). */
+.settings-sidebar,
+.settings-detail {
+  scrollbar-gutter: stable;
+}.settings-sidebar::-webkit-scrollbar,
+.settings-detail::-webkit-scrollbar,
+.settings-select-menu::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}.settings-sidebar::-webkit-scrollbar-thumb,
+.settings-detail::-webkit-scrollbar-thumb,
+.settings-select-menu::-webkit-scrollbar-thumb {
+  background: rgb(var(--ca-scrollbar) / 0.9);
+  border-radius: var(--ca-r-pill);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}.settings-sidebar::-webkit-scrollbar-track,
+.settings-detail::-webkit-scrollbar-track,
+.settings-select-menu::-webkit-scrollbar-track {
+  background: transparent;
+}/* Steht oben über der Gruppe: der Rückweg ist die erste Option, nicht die
+ * letzte, und im hohen schmalen Fenster war er unten kaum erreichbar.
+ *
+ * Gefüllt statt flach: die Navigationszeilen darunter sind transparent, ein
+ * flaches "Back" hätte sich als sechster Reiter gelesen — also als Ziel
+ * statt als Aktion. Die Füllung macht daraus sichtbar eine Schaltfläche.
+ * Die Pillenform bleibt, damit er geometrisch zur Rail gehört; nur die
+ * Füllung unterscheidet ihn. */
+.settings-back {
+  display: flex;
+  width: calc(100% - 8px);
+  min-height: var(--ca-h-control-lg);
+  margin: 6px 4px 4px;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  padding: 0 6px 0 10px;
+  border-radius: var(--ca-r-pill);
+  background: rgb(var(--ca-surface-2));
+  color: rgb(var(--ca-fg));
+  font-weight: 600;
+  text-align: left;
+}.settings-back:hover {
+  background: rgb(var(--ca-surface-3));
+}.settings-nav {
+  display: flex;
+  width: calc(100% - 8px);
+  min-height: var(--ca-h-control-lg);
+  margin: 2px 4px;
+  align-items: center;
+  /* Linksbündig, damit die Symbole eine durchgehende Spalte bilden — das
+   * trägt das Scannen der Liste mehr als eine symmetrische Pille. */
+  justify-content: flex-start;
+  gap: 5px;
+  padding: 0 6px 0 10px;
+  border-radius: var(--ca-r-pill);
+  text-align: left;
+  color: rgb(var(--ca-fg));
+  font-size: var(--ca-fs-sm);
+}.settings-nav:hover {
+  background: rgb(var(--ca-surface-2));
+}.settings-nav.active {
+  color: rgb(var(--ca-accent-text));
+  background: rgb(var(--ca-accent) / var(--ca-accent-soft));
+  font-weight: 600;
+}.settings-nav-icon {
+  width: 16px;
+  flex: 0 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}.settings-icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+}/* Die Rail ist auf den längsten Eintrag beider Sprachen bemessen, gekürzt
+ * wird also nie. Die Ellipse ist nur die Notbremse: liefe ein künftiges
+ * Label über, würde es sonst sichtbar in die Inhaltsfläche ragen. */
+.settings-nav-text {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}/* Auf der Textkante der Einträge, nicht der Pillenkante. Heller als zuvor —
+ * als Versalien in Kleinschrift bleibt der Rang trotzdem unter den
+ * Einträgen erkennbar. */
+.settings-group > span {
+  display: block;
+  padding: 8px 6px 4px 16px;
+  font-size: var(--ca-fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgb(var(--ca-fg));
+  font-weight: 700;
+}/* Kontozeile am Fuß der Leiste, direkt unter der Support-Pille. */
+.settings-account {
+  display: flex;
+  flex-direction: column;
+  width: calc(100% - 8px);
+  margin-top: 5px;
+  margin-inline: 4px;
+  margin-bottom: 6px;
+  /* Gleiche Textkante und Höhe wie ein Reiter darüber. Nur der angemeldete
+   * Zustand wird höher, weil er zwei Ebenen trägt (Identität und Guthaben). */
+  min-height: var(--ca-h-control-lg);
+  padding: 0 6px 0 10px;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--ca-r-control);
+  color: rgb(var(--ca-fg));
+  text-align: left;
+}.settings-account:hover {
+  background: rgb(var(--ca-surface-2));
+}/* Neutral gefüllt statt akzentgetönt: die Zeile trägt bereits einen blauen
+ * Guthabenbalken, und mit akzentfarbenem Text dazu lief alles im selben Ton
+ * zusammen. So bleibt das Blau dem Balken vorbehalten und der Text steht auf
+ * voller Vordergrundfarbe. */
+/* Angemeldet trägt die Zeile Identität UND Guthabenbalken — dafür bekommt
+ * sie vertikale Luft, die der reine Anmelde-Knopf nicht braucht. */
+.settings-account:not(.is-signed-out) {
+  padding-block: 8px;
+}.settings-account.active {
+  background: rgb(var(--ca-surface-2));
+  color: rgb(var(--ca-fg));
+}.settings-account.active .settings-account-avatar {
+  background: rgb(var(--ca-surface-3));
+}.settings-account-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}.settings-account-avatar {
+  display: grid;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: 0 0 1.5rem;
+  place-items: center;
+  border-radius: var(--ca-r-pill);
+  background: rgb(var(--ca-surface-3));
+  font-size: var(--ca-fs-xs);
+  font-weight: 700;
+}/* Abgemeldet ist der einzige Zustand, der die App blockiert — darum ist er
+ * als einziger ein gefüllter Knopf und keine stille Zeile. */
+.settings-account.is-signed-out {
+  min-height: var(--ca-h-control-lg);
+  border-radius: var(--ca-r-pill);
+  background: rgb(var(--ca-accent));
+  color: rgb(var(--ca-on-accent));
+  font-weight: 600;
+}.settings-account.is-signed-out:hover {
+  background: rgb(var(--ca-accent-hover));
+}.settings-account.is-signed-out .settings-account-avatar {
+  background: transparent;
+  color: inherit;
+  width: auto;
+  flex: 0 0 auto;
+}.settings-account .settings-icon {
+  width: 13px;
+  height: 13px;
+}
+.settings-support:hover:not(:disabled) {
+  color: rgb(var(--ca-accent-text));
+  background: rgb(var(--ca-accent) / var(--ca-accent-soft));
+}
+.settings-support:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.credit-bar-wrap {
+  display: block;
+  width: 100%;
+  transition: opacity 0.15s;
+}
+.credit-bar-wrap.is-loading {
+  opacity: 0.55;
+}
+.credit-bar {
+  display: block;
+  height: 6px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--ca-r-pill);
+  background: rgb(var(--ca-surface-2));
+}
+.credit-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: rgb(var(--ca-accent));
+  transition: width 0.2s;
+}
+
+/* Einzeiliger Hinweis über den Modellkacheln statt des ganzen Formulars. */
+.signin-hint {
+  display: flex;
+  width: 100%;
+  min-height: var(--ca-h-control-lg);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ca-stack-gap);
+  margin-bottom: var(--ca-stack-gap);
+  padding: 0 var(--ca-card-pad-x);
+  border-radius: var(--ca-r-tile);
+  background: rgb(var(--ca-accent) / var(--ca-accent-soft));
+  color: rgb(var(--ca-accent-text));
+  font-size: var(--ca-fs-sm);
+  font-weight: 600;
+  text-align: left;
+}
+.signin-hint:hover {
+  background: rgb(var(--ca-accent) / var(--ca-accent-soft-strong));
+}
+.signin-hint-text {
+  min-width: 0;
+}
+.signin-hint .settings-icon {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+}
+/* Der Ausweichweg als stiller Textlink, nicht als zweite Schaltfläche. */
+.signin-alt {
+  align-self: center;
+  margin-top: var(--ca-stack-gap);
+  padding: 4px;
+  color: rgb(var(--ca-fg-muted));
+  font-size: var(--ca-fs-sm);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.signin-alt:hover {
+  color: rgb(var(--ca-fg));
+}
+
+.account-identity {
+  display: flex;
+  align-items: center;
+  gap: var(--ca-stack-gap);
+  margin-top: var(--ca-gutter);
+  margin-bottom: var(--ca-gutter);
+  min-width: 0;
+}
+.account-signout-btn {
+  margin-left: auto;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.account-identity-avatar {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: 0 0 2.5rem;
+  place-items: center;
+  border-radius: var(--ca-r-pill);
+  background: rgb(var(--ca-accent) / var(--ca-accent-soft));
+  color: rgb(var(--ca-accent-text));
+  font-size: var(--ca-fs-lg);
+  font-weight: 700;
+}
+.account-identity-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+.account-identity-label {
+  color: rgb(var(--ca-fg-muted));
+  font-size: var(--ca-fs-xs);
+}
+.account-identity-email {
+  min-width: 0;
+  font-size: var(--ca-fs-base);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+/* Der Kontostand folgt auf den E-Mail-Block: eine Stufe mehr Luft als
+ * zwischen normalen Karten. Der Kartenkopf trägt den Aktualisieren-Knopf. */
+.account-identity + .settings-card-header {
+  margin-top: calc(var(--ca-gutter) + var(--ca-stack-gap));
+}
+.account-data-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ca-stack-gap);
+  margin-top: calc(var(--ca-gutter) + var(--ca-stack-gap));
+  padding-top: var(--ca-gutter);
+  border-top: 1px solid rgb(var(--ca-fg) / 0.08);
+}
+.account-data-actions h3 {
+  margin: 0;
+  font-size: var(--ca-fs-base);
+}
+/* Guthaben-Karte: Beschriftung links, Rest/Kontingent rechts, Balken direkt
+ * darunter. Die Vorteile des Tarifs stehen in der Tarif-Kachel weiter unten. */
+.account-balance-readout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ca-stack-gap);
+}
+.account-credit-bucket {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.7rem 0.75rem;
+  border-radius: var(--ca-r-control);
+  background: rgb(var(--ca-surface-2));
+}
+.account-credit-bucket--one-time {
+  border-color: rgb(var(--ca-accent) / 0.28);
+  background: rgb(var(--ca-accent) / 0.07);
+}
+.account-balance-heading {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ca-field-gap);
+}
+/* Die Kachel wächst nie: wird es zu eng, kürzt die Beschriftung, nicht die Zahl. */
+.account-balance-label {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: rgb(var(--ca-fg-muted));
+  font-size: var(--ca-fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.account-balance-value {
+  flex: 0 0 auto;
+  font-size: var(--ca-fs-base);
+  line-height: var(--ca-lh-body);
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+}
+.account-buy-row {
+  margin-bottom: var(--ca-gutter);
+}
+.account-buy {
+  width: 100%;
+  min-height: var(--ca-h-control-lg);
+}
+.account-footer-actions,
+.account-management-actions,
+.legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ca-field-gap);
+}
+.account-footer-actions {
+  margin-top: var(--ca-gutter);
+}
+.account-management-actions,
+.legal-links {
+  margin-top: 6px;
+}
+.account-footer-actions button,
+.account-management-actions button,
+.legal-links button {
+  margin: 0;
+}
+/* Tarif-Kacheln: der aktive Tarif trägt denselben Akzent-Ring wie das
+ * fokussierte Suchfeld im Chatverlauf, die übrigen bleiben neutrale Kacheln. */
+.plan-picker {
+  display: grid;
+  gap: var(--ca-stack-gap);
+}
+.plan-card {
+  min-width: 0;
+  border-radius: var(--ca-r-tile);
+  padding: var(--ca-card-pad-y) var(--ca-card-pad-x);
+  margin-bottom: var(--ca-stack-gap);
+  background: rgb(var(--ca-surface));
+  transition: box-shadow 0.15s;
+}
+.plan-card.is-current {
+  box-shadow: 0 0 0 2px rgb(var(--ca-focus));
+}
+.plan-card-header {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ca-field-gap);
+}
+.plan-card-heading {
+  min-width: 0;
+}
+.plan-card-name {
+  margin: 0 0 0.125rem;
+  font-size: var(--ca-fs-base);
+  font-weight: 700;
+  color: rgb(var(--ca-fg));
+}
+.plan-card-price {
+  color: rgb(var(--ca-fg-muted));
+  font-size: var(--ca-fs-sm);
+}
+.plan-card-badge {
+  flex: 0 0 auto;
+  border-radius: var(--ca-r-pill);
+  padding: 0.125rem 0.5rem;
+  background: rgb(var(--ca-accent) / var(--ca-accent-soft));
+  color: rgb(var(--ca-accent-text));
+  font-size: var(--ca-fs-xs);
+  font-weight: 700;
+}
+.plan-card-reset {
+  margin: 0.375rem 0 0;
+  color: rgb(var(--ca-fg-muted));
+  font-size: var(--ca-fs-sm);
+}
+.plan-card-benefits {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0.625rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.plan-card-benefits li {
+  position: relative;
+  padding-left: 1rem;
+  font-size: var(--ca-fs-sm);
+  color: rgb(var(--ca-fg));
+}
+.plan-card-benefits li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: var(--ca-r-pill);
+  background: rgb(var(--ca-accent));
+}
+.plan-card-action-row {
+  margin-top: var(--ca-stack-gap);
+}
+.plan-card-action {
+  width: 100%;
+  min-height: var(--settings-control-height);
+}
+
+/* Abonnement-Karte (aktives Abo) */
+.subscription-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ca-field-gap);
+  margin-bottom: var(--ca-stack-gap);
+}
+.subscription-card-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+.subscription-card-name {
+  font-size: var(--ca-fs-base);
+  font-weight: 700;
+  color: rgb(var(--ca-fg));
+}
+.subscription-card-price {
+  color: rgb(var(--ca-fg-muted));
+  font-size: var(--ca-fs-sm);
+}
+.subscription-status-badge {
+  flex: 0 0 auto;
+  border-radius: var(--ca-r-pill);
+  padding: 0.125rem 0.5rem;
+  font-size: var(--ca-fs-xs);
+  font-weight: 700;
+}
+.subscription-status-badge.is-active {
+  background: rgb(var(--ca-accent) / var(--ca-accent-soft));
+  color: rgb(var(--ca-accent-text));
+}
+.subscription-status-badge.is-warning {
+  background: rgb(var(--ca-warn-soft));
+  color: rgb(var(--ca-warn));
+}
+.subscription-status-badge.is-danger {
+  background: rgb(var(--ca-danger-soft));
+  color: rgb(var(--ca-danger));
+}
+.subscription-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: var(--ca-stack-gap);
+  font-size: var(--ca-fs-sm);
+  color: rgb(var(--ca-fg));
+}
+.subscription-status-line {
+  margin: 0;
+}
+.subscription-status-line.is-warning {
+  color: rgb(var(--ca-warn));
+}
+.subscription-status-line.is-danger {
+  color: rgb(var(--ca-danger));
+}
+.subscription-reset-line {
+  margin: 0;
+  color: rgb(var(--ca-fg-muted));
+}
+.subscription-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ca-field-gap);
+}
+.plan-manage-button {
+  width: 100%;
+  min-height: var(--settings-control-height);
+}
+
+/* Basic und Pro folgen demselben Aufbau wie die Website-Preiskarten. */
+.account-plan-offers {
+  display: flex;
+  flex-direction: column;
+}
+.account-billing-control {
+  margin: var(--ca-gutter) 0 var(--ca-stack-gap);
+}
+.account-plan-card {
+  box-shadow: 0 0.35rem 1rem rgb(0 0 0 / 0.04);
+}
+.account-plan-card.is-recommended {
+  border-color: rgb(var(--ca-accent));
+  box-shadow: 0 0 0 1px rgb(var(--ca-accent)), 0 0.35rem 1rem rgb(var(--ca-accent) / 0.1);
+}
+.account-plan-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ca-field-gap);
+}
+.account-plan-name {
+  color: rgb(var(--ca-fg-muted));
+  font-size: var(--ca-fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.account-plan-card.is-recommended .account-plan-name {
+  color: rgb(var(--ca-accent-text));
+}
+.account-plan-badge,
+.account-plan-saving {
+  flex: 0 0 auto;
+  border-radius: var(--ca-r-pill);
+  padding: 0.2rem 0.55rem;
+  background: rgb(var(--ca-accent));
+  color: rgb(var(--ca-on-accent));
+  font-size: var(--ca-fs-xs);
+  font-weight: 700;
+}
+.account-plan-price-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem var(--ca-field-gap);
+  margin-top: var(--ca-stack-gap);
+}
+.account-plan-price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  color: rgb(var(--ca-fg));
+  font-size: clamp(1.75rem, 8vw, 2.15rem);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.account-plan-price small {
+  color: rgb(var(--ca-fg-muted));
+  font-size: var(--ca-fs-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.account-plan-tax {
+  margin: 0.45rem 0 0;
+  color: rgb(var(--ca-fg-muted));
+  font-size: var(--ca-fs-xs);
+}
+.upgrade-card-actions {
+  margin-top: var(--ca-stack-gap);
+}
+.upgrade-card-button {
+  width: 100%;
+  min-height: var(--settings-control-height);
+}
+
+/* Credit-Pack wie auf der Website als blau getoenter Einmalkauf. */
+.settings-section-card.account-pack-card {
+  background: rgb(var(--ca-accent) / 0.08);
+}
+.account-pack-card .account-plan-price {
+  margin-top: var(--ca-stack-gap);
+}
+.pack-card-actions {
+  margin-top: var(--ca-stack-gap);
+}
+.pack-card-button {
+  width: 100%;
+  min-height: var(--settings-control-height);
+}
+.account-cancellation-action {
+  margin: var(--ca-stack-gap) 0;
+}
+.account-cancel-button {
+  width: 100%;
+}
+.pack-pro-hint {
+  margin-top: 0.375rem;
+  font-size: var(--ca-fs-xs);
+}
+
+.settings-detail {
+  container: settings-detail / inline-size;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 10px 12px 24px;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--ca-scrollbar)) transparent;
+}
+.settings-detail[data-section="Account"] {
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgb(var(--ca-accent) / 0.13), transparent 65%),
+    rgb(var(--ca-bg));
+}
+.settings-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  min-height: var(--ca-h-control);
+  cursor: default;
+}
+/* Der Seitentitel muss klar über den Gruppentiteln stehen — sonst lesen sich
+ * beide als dieselbe Ebene. Deutlicher Sprung statt feiner Abstufung. */
+.settings-heading h1 {
+  margin: 0;
+  font-size: var(--ca-fs-2xl);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.settings-column {
+  width: 100%;
+  max-width: var(--ca-col-content);
+  margin-inline: auto;
+}
+.settings-page-body {
+  width: 100%;
+}
+.control-cluster {
+  display: flex;
+  align-items: center;
+  gap: var(--ca-field-gap);
+  min-width: 0;
+}
+/* The leading control owns the free space; buttons keep their own width so a
+ * cluster of buttons stays a row of buttons instead of one stretched one. */
+.control-cluster > :first-child:not(button) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.control-cluster > button {
+  flex: 0 0 auto;
+}
+.control-cluster.is-wrap {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.settings-page[hidden],
+.advanced-card-content[hidden] {
+  display: none !important;
+}
+.field {
+  display: grid;
+  min-height: var(--settings-control-height);
+  /* Keep the declared control column at its 13.75rem target whenever there is
+   * room, but let it yield space down to the usable minimum before stacking.
+   * This makes the grid respond to its own available inline size at every
+   * interface scale instead of turning the target width into a hard minimum. */
+  grid-template-columns:
+    minmax(var(--ca-field-label-min), 1fr)
+    minmax(0, min(
+      var(--ca-field-control),
+      calc(100% - var(--ca-field-label-min) - var(--ca-field-gap))
+    ));
+  align-items: center;
+  column-gap: var(--ca-field-gap);
+  row-gap: 0.25rem;
+  margin-bottom: var(--ca-field-gap);
+}
+.field > .field-label {
+  min-width: 0;
+  color: rgb(var(--ca-fg-muted));
+  font-size: var(--ca-fs-sm);
+  overflow-wrap: normal;
+}
+.field > .field-control {
+  justify-self: stretch;
+  min-width: 0;
+}
+.field.is-stacked {
+  grid-template-columns: minmax(0, 1fr);
+}
+.field.is-stacked > .field-control {
+  grid-column: 1 / -1;
+}
+.field-control > textarea {
+  grid-column: 1/-1;
+  min-height: var(--ca-textarea-min);
+  resize: none;
+  overflow-y: hidden;
+  line-height: var(--ca-lh-body);
+  /* Grows with its text in layout itself; settings-kit measures only where
+   * this is unsupported. */
+  field-sizing: content;
+}
+/* Nur-Anzeige-Wert (z.B. Dienst-Adresse): liest sich wie ein Feld, ist aber
+ * nicht fokussierbar oder bearbeitbar. */
+.field-control > .settings-static-value {
+  display: block;
+  min-height: var(--settings-control-height);
+  font-family: theme("fontFamily.mono");
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.settings-select {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+.settings-select > button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  height: var(--settings-control-height);
+  width: 100%;
+  max-width: 100%;
+  align-items: center;
+  column-gap: 0.5rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--ca-r-control);
+  background: rgb(var(--ca-surface-2));
+  color: rgb(var(--ca-fg));
+  padding-inline: var(--ca-pad-control);
+  font-size: var(--ca-fs-sm);
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.settings-select > button:hover:not(:disabled) {
+  background: rgb(var(--ca-surface-3));
+}
+.settings-select > button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.settings-select-value {
+  min-width: 0;
+  /* Unterlängen (g, p, y) brauchen Platz innerhalb des abgeschnittenen Werts. */
+  line-height: 1.25;
+  padding-block: 0.125em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.settings-select-value[data-locked="true"] {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: rgb(var(--ca-fg-muted));
+}
+.settings-select-chevron {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.settings-select-menu {
+  --menu-pad: 0.25rem;
+  position: fixed;
+  z-index: 250;
+  /* The exact trigger width is written as an inline style; this only applies
+   * if a trigger rect was unavailable when the menu opened. */
+  width: max-content;
+  box-sizing: border-box;
+  max-width: calc(100cqw - 1rem);
+  max-height: 15rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: var(--menu-pad);
+  border-radius: var(--ca-r-control);
+  background: rgb(var(--ca-bg));
+  box-shadow: var(--ca-shadow-menu);
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--ca-scrollbar)) transparent;
+}
+.settings-select-menu button {
+  display: flex;
+  width: 100%;
+  min-height: var(--ca-h-control);
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  overflow: hidden;
+  border-radius: var(--ca-r-control);
+  padding-inline: calc(var(--ca-pad-control) - var(--menu-pad));
+  color: rgb(var(--ca-fg));
+  font-size: var(--ca-fs-sm);
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+}
+/* Das Menü scrollt und schneidet ab; der Rahmen bleibt daher innen. */
+.settings-select-menu button:focus-visible {
+  outline-offset: -2px;
+}
+.settings-select-menu button[data-disabled="true"] {
+  color: rgb(var(--ca-fg-muted));
+  cursor: not-allowed;
+}
+.settings-select-menu button[data-disabled="true"] .settings-select-option-label {
+  opacity: 0.7;
+}
+.settings-select-menu .settings-select-option-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.settings-lock-glyph {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.settings-select-menu button[data-active="true"] {
+  background: rgb(var(--ca-accent) / var(--ca-accent-soft));
+  color: rgb(var(--ca-accent-text));
+}
+.settings-select-menu button[aria-selected="true"] {
+  background: rgb(var(--ca-accent) / var(--ca-accent-soft));
+  color: rgb(var(--ca-accent-text));
+}
+.settings-select-menu[data-has-active="true"] button[aria-selected="true"]:not([data-active="true"]) {
+  background: transparent;
+  color: rgb(var(--ca-fg));
+}
+/* Gruppenkopf in der Modell-Auswahl: reine Überschrift, nicht interaktiv,
+ * wird von Tastatur-Navigation und Auswahl übersprungen. */
+.settings-select-group {
+  padding: calc(var(--menu-pad) * 0.5) calc(var(--ca-pad-control) - var(--menu-pad));
+  color: rgb(var(--ca-fg-muted));
+  font-size: var(--ca-fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  user-select: none;
+}
+.settings-locked-label {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.4rem;
+}
+.settings-toggle-input {
+  appearance: none;
+  box-sizing: border-box;
+  width: var(--ca-toggle-w);
+  height: var(--ca-toggle-h);
+  flex: 0 0 var(--ca-toggle-w);
+  margin: 0;
+  border-radius: var(--ca-r-pill);
+  background: rgb(var(--ca-surface-3));
+  position: relative;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+/* Ein Toggle braucht nur seine Schalterbreite, nicht die 10.25rem der
+ * gefüllten Controls. Die freie Breite gehört deshalb vollständig dem Label,
+ * statt dass lange Labels wie "Chat-Titel automatisch erzeugen" unnötig
+ * umbrechen. */
+.toggle-field {
+  grid-template-columns: minmax(0, 1fr) max-content;
+}
+.toggle-field > .field-control {
+  display: flex;
+  justify-content: flex-end;
+}
+.action-field {
+  grid-template-columns: minmax(0, 1fr) max-content;
+}
+.action-field > .field-control {
+  display: flex;
+  justify-content: flex-end;
+}
+.settings-toggle-input::after {
+  content: "";
+  position: absolute;
+  width: var(--ca-toggle-knob);
+  height: var(--ca-toggle-knob);
+  /* Der Knopf sitzt zentriert in der Spur; der Rand ergibt sich aus der
+   * Differenz, damit Spur- und Knopfgröße unabhängig änderbar bleiben. */
+  top: calc((var(--ca-toggle-h) - var(--ca-toggle-knob)) / 2);
+  left: calc((var(--ca-toggle-h) - var(--ca-toggle-knob)) / 2);
+  border-radius: 50%;
+  background: rgb(var(--ca-bg));
+  transition: transform 0.15s;
+}
+.settings-toggle-input:checked {
+  background: rgb(var(--ca-accent));
+}
+.settings-toggle-input:checked::after {
+  transform: translateX(calc(var(--ca-toggle-w) - var(--ca-toggle-h)));
+  background: rgb(var(--ca-on-accent));
+}
+.settings-toggle-input:disabled {
+  cursor: not-allowed;
+}
+.settings-toggle-input:disabled::after {
+  opacity: 0.65;
+}
+.settings-toggle-input:focus-visible {
+  outline-offset: 2px;
+}
+.settings-primary,
+.settings-secondary,
+.settings-danger {
+  min-height: var(--settings-control-height);
+  border-radius: var(--ca-r-control);
+  padding: 0 12px;
+  margin: 0;
+  color: rgb(var(--ca-fg));
+  background: rgb(var(--ca-surface-2));
+  font-size: var(--ca-fs-sm);
+  font-weight: 600;
+  line-height: 1;
+}
+.settings-secondary:hover,
+.settings-primary:hover {
+  background: rgb(var(--ca-surface-3));
+}
+.settings-primary {
+  color: rgb(var(--ca-on-accent));
+  background: rgb(var(--ca-accent));
+}
+.settings-primary:hover {
+  background: rgb(var(--ca-accent-hover));
+}
+.settings-danger {
+  color: rgb(var(--ca-danger));
+  background: rgb(var(--ca-danger-soft));
+}
+.settings-danger:hover {
+  background: rgb(var(--ca-danger) / 0.22);
+}
+.signin-hint-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--settings-control-height);
+  border-radius: var(--ca-r-pill);
+  padding: 0 12px;
+  background: rgb(var(--ca-accent));
+  color: rgb(var(--ca-on-accent));
+  font-size: var(--ca-fs-sm);
+  font-weight: 600;
+  line-height: 1;
+}
+.signin-hint-btn:hover {
+  background: rgb(var(--ca-accent-hover));
+}
+.signin-hint-btn .settings-icon {
+  width: 14px;
+  height: 14px;
+}
+.settings-muted,
+.shortcut-row small {
+  color: rgb(var(--ca-fg-muted));
+  font-size: var(--ca-fs-xs);
+}
+.shortcut-row {
+  display: flex;
+  min-width: 0;
+  gap: var(--ca-field-gap);
+  align-items: center;
+  padding: 0;
+}
+.shortcuts-card .field {
+  grid-template-columns: minmax(0, 1fr);
+}
+.shortcuts-card .field > .field-control {
+  grid-column: 1 / -1;
+}
+/* Das Fieldset sperrt alle Kürzel-Knöpfe gemeinsam und trägt selbst kein Layout. */
+.shortcuts-fieldset {
+  display: contents;
+}
+/* Gesperrt, solange das System kein Kürzel zulässt: ausgegraut, und ein Klick
+ * landet beim Rahmen, der die Meldung mit der Lösung erneut zeigt. */
+.shortcuts-lock.is-blocked {
+  cursor: not-allowed;
+}
+.shortcuts-lock.is-blocked .shortcuts-card {
+  opacity: 0.55;
+}
+.shortcuts-lock.is-blocked .shortcuts-fieldset * {
+  pointer-events: none;
+}
+.shortcut-row button,
+.shortcut-row kbd {
+  display: flex;
+  height: var(--settings-control-height);
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--ca-r-control);
+  padding: 0 8px;
+  background: rgb(var(--ca-surface-2));
+  color: rgb(var(--ca-fg));
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* Der Recorder füllt die Zeile bis zum Schalter. Die allgemeine Regel
+ * `.control-cluster > button { flex: 0 0 auto }` hat ihn vorher auf seine
+ * Textbreite eingefroren — dadurch klebte er links und die halbe Zeile
+ * blieb leer. Er ist hier das Wertfeld, nicht eine Schaltfläche unter
+ * mehreren, und braucht darum die Breite. */
+.control-cluster.shortcut-row > .shortcut-recorder {
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: flex-start;
+  padding-inline: var(--ca-pad-control);
+  cursor: pointer;
+  transition: background-color 0.12s, color 0.12s;
+}
+.shortcut-recorder:hover,
+.shortcut-recorder.is-recording {
+  color: rgb(var(--ca-accent-text));
+  background: rgb(var(--ca-accent) / var(--ca-accent-soft));
+}
+.shortcut-row kbd {
+  box-sizing: border-box;
+  min-width: 5rem;
+  font-family: inherit;
+  font-size: var(--ca-fs-xs);
+}
+.shortcut-row .settings-secondary {
+  box-sizing: border-box;
+  width: auto;
+  margin: 0;
+  padding-inline: 6px;
+}
+
+.settings-section-card,
+.model-category,
+.advanced-card {
+  border-radius: var(--ca-r-tile);
+  padding: var(--ca-card-pad-y) var(--ca-card-pad-x);
+  margin-bottom: var(--ca-stack-gap);
+  background: rgb(var(--ca-surface));
+}
+/* Der Gruppentitel steht ÜBER seiner Kachel. Der Abstand nach oben ist
+ * deutlich größer als der nach unten — sonst schwebt er zwischen zwei
+ * Kacheln und man sieht nicht, zu welcher er gehört. Der erste Titel einer
+ * Seite braucht die Luft nach oben nicht. */
+.settings-card-title {
+  margin: var(--ca-gutter) 0 0.375rem;
+  padding-inline: var(--ca-card-pad-x);
+  font-size: var(--ca-fs-lg);
+  line-height: 1.2;
+  font-weight: 700;
+  color: rgb(var(--ca-fg));
+}
+.settings-page-body > .settings-card-title:first-child {
+  margin-top: 0;
+}
+/* Kartenkopf mit Aktion (z. B. Aktualisieren beim Kontostand): Titel links,
+ * stiller Icon-Knopf rechts — dieselbe Sprache wie das Neugenerieren im Chat. */
+.settings-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ca-stack-gap);
+  margin: var(--ca-gutter) 0 0.375rem;
+  padding-inline: var(--ca-card-pad-x);
+}
+.settings-card-header .settings-card-title {
+  margin: 0;
+  padding-inline: 0;
+}
+.settings-card-action {
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: 0 0 1.75rem;
+  place-items: center;
+  border-radius: var(--ca-r-pill);
+  color: rgb(var(--ca-fg-muted));
+}
+.settings-card-action:hover:not(:disabled) {
+  background: rgb(var(--ca-surface-2));
+  color: rgb(var(--ca-fg));
+}
+.settings-card-action:disabled {
+  color: rgb(var(--ca-fg-subtle));
+  cursor: wait;
+  opacity: 0.6;
+}
+.settings-card-action .settings-icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* Eine Überschriftenebene, eine Definition. Vorher gab es dieselbe Ebene in
+ * drei Größen/Abständen (Kartenkopf, .settings-subheading, generisches h3),
+ * die sich weiter unten gegenseitig überschrieben haben. */
+.settings-section-card > h3,
+.model-category > h3,
+.settings-subheading,
+.settings-page-body h3:not(.settings-card-title) {
+  margin: 0 0 var(--ca-stack-gap);
+  font-size: var(--ca-fs-base);
+  line-height: 1.2;
+  font-weight: 700;
+  color: rgb(var(--ca-fg));
+}
+/* Nur die freistehende Zwischenüberschrift braucht Luft nach oben — die in
+ * einer Karte sitzt bereits am Kartenrand. */
+.settings-subheading,
+.settings-page-body > h3 {
+  margin-top: var(--ca-gutter);
+}
+.settings-section-card .field:last-child,
+.model-category .field:last-child {
+  margin-bottom: 0;
+}
+/* Chip-Kopf: Name + Stift links bündig, Schalter rechts. Es gibt bewusst
+ * keinen Kachel-Titel mehr — die Zeile ist Teil des Inhalts. */
+.prompt-chip-header {
+  display: flex;
+  min-height: var(--settings-control-height);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ca-field-gap);
+  margin-bottom: var(--ca-stack-gap);
+}
+/* Name und Stift sind EINE Gruppe: der Stift sitzt unmittelbar neben dem
+ * Namen und wandert mit dessen Wortlänge mit. */
+.prompt-chip-name-group {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.125rem;
+}
+.prompt-chip-name {
+  min-width: 0;
+  flex: 0 1 auto;
+  margin: 0;
+  font: inherit;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.prompt-chip-name-input {
+  box-sizing: border-box;
+  min-width: 0;
+  flex: 1 1 auto;
+  height: var(--settings-control-height);
+  border: 0;
+  border-radius: var(--ca-r-control);
+  background: rgb(var(--ca-surface-2));
+  color: rgb(var(--ca-fg));
+  padding: var(--ca-pad-input-y) var(--ca-pad-input-x);
+  font-size: var(--ca-fs-sm);
+}
+.prompt-chip-name-input:focus {
+  background: rgb(var(--ca-bg));
+  box-shadow: 0 0 0 2px rgb(var(--ca-focus));
+  outline: none;
+}
+.prompt-chip-edit {
+  display: grid;
+  width: var(--ca-h-control);
+  height: var(--ca-h-control);
+  flex: 0 0 var(--ca-h-control);
+  place-items: center;
+  border-radius: var(--ca-r-control);
+  color: rgb(var(--ca-fg-muted));
+}
+.prompt-chip-edit:hover {
+  background: rgb(var(--ca-surface-2));
+  color: rgb(var(--ca-fg));
+}
+.prompt-chip-edit .settings-icon {
+  width: 14px;
+  height: 14px;
+}
+/* Klickbares Schloss mit Kurztext (LockBadge). In den Typing-Chips ersetzt
+ * es ohne Basic Stift und Pfeil und sagt direkt am Namen, WAS gesperrt ist. */
+.settings-lock-badge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: 0.5rem;
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+  background: rgb(var(--ca-accent) / var(--ca-accent-soft));
+  color: rgb(var(--ca-accent-text));
+  font-size: var(--ca-fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.settings-lock-badge:hover {
+  background: rgb(var(--ca-accent) / var(--ca-accent-soft-strong));
+}
+/* Gesperrte Bereiche (LockedArea, gesperrte Schalter): deaktivierte Felder
+ * schlucken Klicks; so erreicht der Klick den Rahmen mit dem Sperrhinweis. */
+.settings-locked-area {
+  cursor: pointer;
+}
+.settings-locked-area :disabled {
+  pointer-events: none;
+}
+.prompt-header {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+.prompt-header .field-label {
+  color: rgb(var(--ca-fg-muted));
+  font-size: var(--ca-fs-sm);
+}
+.prompt-header .prompt-chip-edit {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+}
+.prompt-header .prompt-chip-edit .settings-icon {
+  width: 13px;
+  height: 13px;
+}
+
+.model-category .settings-select {
+  width: 100%;
+}
+
+.auto-secret {
+  display: block;
+  min-width: 0;
+  flex: 1 1 150px;
+}
+.settings-error {
+  border-radius: var(--ca-r-control);
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  font-size: var(--ca-fs-sm);
+  color: rgb(var(--ca-danger));
+  background: rgb(var(--ca-danger-soft));
+}
+/* Erklärtexte hatten margin:0 und klebten am folgenden Feld. Der Abstand
+ * folgt dem Stapel-Rhythmus; der letzte Absatz einer Karte bekommt keinen,
+ * damit die Kachel unten nicht aufreißt. */
+.settings-page-body p {
+  margin: 0 0 var(--ca-stack-gap);
+  line-height: var(--ca-lh-body);
+}
+.settings-page-body p:last-child {
+  margin-bottom: 0;
+}
+.settings-footer {
+  margin-top: var(--ca-gutter);
+}
+.settings-brand {
+  margin: 0;
+  color: rgb(var(--ca-fg-muted));
+  font-size: var(--ca-fs-sm);
+  font-weight: 600;
+}
+.settings-footer .settings-version {
+  margin: 2px 0 0;
+}
+.settings-page-body input[type="number"]::-webkit-inner-spin-button,
+.settings-page-body input[type="number"]::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.settings-confirm {
+  position: fixed;
+  inset: 0;
+  /* Stay above the settings surface when rendered outside a contained card. */
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: rgb(var(--ca-scrim) / 0.55);
+}
+.settings-confirm > div {
+  width: min(300px, calc(100% - 28px));
+  border-radius: var(--ca-r-tile);
+  padding: var(--ca-gutter);
+  background: rgb(var(--ca-bg));
+  box-shadow: var(--ca-shadow-dialog);
+}
+.settings-confirm strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: var(--ca-fs-base);
+}
+.settings-confirm p {
+  color: rgb(var(--ca-fg-muted));
+  font-size: var(--ca-fs-sm);
+  margin: 0 0 12px;
+}
+.settings-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  /* Abstand zur Checkbox bzw. zum Erklärtext darüber. */
+  margin-top: 12px;
+}
+.provider-add-row {
+  margin-bottom: 12px;
+}
+/* BYOK ist eine Kachel; die einzelnen Anbieter sind darin normale
+ * Einstellungsblöcke, getrennt durch eine Innenlinie statt eigener Kacheln. */
+.provider-entry {
+  display: block;
+  padding-top: var(--ca-field-gap);
+  border-top: 1px solid rgb(var(--ca-edge));
+}
+.provider-entry + .provider-entry {
+  margin-top: var(--ca-field-gap);
+}
+.provider-entry:last-child {
+  margin-bottom: 0;
+}
+/* Das letzte Feld darin hat keinen eigenen Abstand mehr (letztes Kind);
+ * der Block hält deshalb denselben Feldabstand wie jede andere Zeile. */
+.provider-custom-fields {
+  margin-bottom: var(--ca-field-gap);
+}
+.provider-key-row {
+  display: flex;
+  align-items: center;
+  gap: var(--ca-field-gap);
+  min-width: 0;
+}
+.provider-key-row .auto-secret {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+/* Die Schlüsselzeile behält ihre Breite; „Prüfen" ist eine eigene Zeile,
+ * deren Ergebnis klein unter dem Namen steht. */
+.provider-check-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+.provider-check-status {
+  font-size: var(--ca-fs-xs);
+  color: rgb(var(--ca-fg-muted));
+}
+.provider-check-status.is-danger {
+  color: rgb(var(--ca-danger));
+}
+/* Angenommen ist ein Zustand wie eine erteilte Berechtigung: grüne Schrift
+ * neben dem Knopf, keine eigene Fläche. */
+.provider-check-field > .field-control {
+  align-items: center;
+  gap: var(--ca-field-gap);
+}
+.provider-check-ok {
+  color: rgb(var(--ca-ok));
+  font-size: var(--ca-fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.provider-delete {
+  display: grid;
+  width: var(--ca-h-control);
+  height: var(--ca-h-control);
+  place-items: center;
+  border-radius: var(--ca-r-control);
+  color: rgb(var(--ca-danger));
+  background: rgb(var(--ca-danger-soft));
+}
+.provider-delete:hover {
+  background: rgb(var(--ca-danger) / 0.22);
+}
+.provider-delete .settings-icon {
+  width: 14px;
+  height: 14px;
+}
+/* Width and Height share the free space equally; Reset keeps its own width. */
+.control-cluster.window-size-row > .compact-number {
+  flex: 1 1 0;
+  min-width: 44px;
+}
+.window-size-row > button {
+  flex-basis: 100%;
+  padding-inline: 10px;
+}
+.settings-segmented {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: var(--ca-r-control);
+  background: rgb(var(--ca-surface-2));
+}
+.settings-segmented button {
+  display: inline-flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: var(--settings-control-height);
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0 4px;
+  color: rgb(var(--ca-fg-muted));
+  font-size: var(--ca-fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.settings-segmented button[data-disabled="true"] {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+.settings-segmented button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.settings-segmented-with-suffix {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+.settings-segmented-with-suffix > .settings-segmented {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.settings-segmented-suffix {
+  flex: 0 0 auto;
+  color: rgb(var(--ca-fg-muted));
+  font-size: var(--ca-fs-sm);
+}
+.settings-segmented button:hover:not(:disabled):not([data-disabled="true"]) {
+  color: rgb(var(--ca-fg));
+}
+.settings-segmented button[aria-pressed="true"] {
+  background: rgb(var(--ca-accent));
+  color: rgb(var(--ca-on-accent));
+}
+/* Die Leiste schneidet ab; ein äußerer Rahmen wäre nur halb zu sehen. */
+.settings-segmented button:focus-visible {
+  outline-offset: -4px;
+}
+.settings-segmented button[aria-pressed="true"]:focus-visible {
+  outline-color: rgb(var(--ca-on-accent));
+}
+.advanced-card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  overflow: hidden;
+}
+.advanced-card-summary {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  min-height: var(--ca-h-control-lg);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ca-stack-gap);
+  padding: var(--ca-card-pad-y) var(--ca-card-pad-x);
+  color: rgb(var(--ca-fg));
+  font-size: var(--ca-fs-base);
+  text-align: left;
+}
+.advanced-card-summary:hover {
+  background: rgb(var(--ca-surface-2));
+}
+.advanced-card-summary strong {
+  font-weight: 700;
+}
+.advanced-card-summary .settings-icon {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  color: rgb(var(--ca-fg-muted));
+  transition: transform 0.12s;
+}
+.advanced-card.open .advanced-card-summary {
+  border-bottom: 1px solid rgb(var(--ca-edge));
+}
+.advanced-card.open .advanced-card-summary .settings-icon {
+  transform: rotate(180deg);
+}
+/* Die Karte schneidet für ihre runden Ecken ab. Ein äußerer Fokusrahmen am
+ * Kopf blieb deshalb nur als blauer Strich unter dem Titel übrig; der Rahmen
+ * liegt stattdessen um die ganze Karte (ohne :has innen am Kopf). */
+.advanced-card-summary:focus-visible {
+  outline-offset: -4px;
+}
+.advanced-card:has(> .advanced-card-summary:focus-visible) {
+  outline: 2px solid rgb(var(--ca-focus));
+  outline-offset: 2px;
+}
+.advanced-card:has(> .advanced-card-summary:focus-visible) > .advanced-card-summary {
+  outline: none;
+}
+.advanced-card-content {
+  padding: var(--ca-card-pad-y) var(--ca-card-pad-x) var(--ca-card-pad-x);
+  content-visibility: auto;
+  contain: layout paint style;
+  contain-intrinsic-size: 0 12rem;
+}
+.advanced-card-content > h3:first-child {
+  margin-top: 0;
+}
+.history-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+.history-actions button {
+  min-width: 0;
+  margin-right: 0;
+  padding-inline: 10px;
+  white-space: nowrap;
+}
+.update-controls {
+  margin-bottom: 8px;
+}
+.update-status {
+  margin: 6px 0;
+}
+.update-progress {
+  width: 100%;
+  height: 6px;
+  margin: 4px 0 8px;
+  accent-color: rgb(var(--ca-accent, 59 130 246));
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+/* Audio volume control reused from Zack Typing. */
+.slider-box {
+  --slider-thumb: 0.25rem;
+  position: relative;
+  box-sizing: border-box;
+  /* Gedeckelt und rechtsbuendig: ein Regler braucht keine Laenge, um
+   * bedienbar zu sein — 20 Rasten auf 9rem sind knapp 11px pro Schritt.
+   * So bleibt er auch im schmalen Fenster neben seiner Beschriftung
+   * stehen, statt eine zweite Zeile zu oeffnen. */
+  width: 100%;
+  max-width: 9rem;
+  justify-self: end;
+  height: var(--settings-control-height);
+  border-radius: var(--ca-r-control);
+  background: rgb(var(--ca-surface-2));
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  user-select: none;
+  cursor: ew-resize;
+  transition: background 0.15s ease;
+}
+
+.slider-box.is-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Fuellung von links bis zur Mitte des Griffs. Ruhig getoent: die staerkste
+ * Farbe im Element gehoert dem Griff, nicht der Flaeche — sonst liest sich das
+ * Ganze wie ein Fortschrittsbalken statt wie ein Regler. */
+.slider-box-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: calc(var(--slider-thumb) / 2 + (100% - var(--slider-thumb)) * var(--p, 0) / 100);
+  background: rgb(var(--ca-accent) / var(--ca-accent-soft-strong));
+  pointer-events: none;
+  transition: width 0.05s linear;
+}
+
+.slider-box:hover:not(.is-disabled) .slider-box-fill {
+  background: rgb(var(--ca-accent) / 0.32);
+}
+
+/* Der Griff. Kein Punkt: ein Kreis ist in einer Reihe aus eckigen Feldern
+ * ein Fremdkoerper. Ein schmaler, senkrechter Steg in Kapselform liest sich
+ * als Kante, die man schiebt, und bleibt in derselben Formsprache wie die
+ * Schalter und Felder darueber. */
+.slider-box-thumb {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--slider-thumb) / 2 + (100% - var(--slider-thumb)) * var(--p, 0) / 100);
+  width: var(--slider-thumb);
+  height: 55%;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: rgb(var(--ca-accent));
+  pointer-events: none;
+  z-index: 1;
+  transition: left 0.05s linear, background 0.15s ease, height 0.12s ease;
+}
+
+.slider-box:hover:not(.is-disabled) .slider-box-thumb {
+  background: rgb(var(--ca-accent-hover));
+  height: 70%;
+}
+
+/* Die Prozentzahl sitzt im Regler und wechselt die Seite, sobald der Griff
+ * ihr zu nahe kommt: rechts, solange der Wert niedrig ist, links, wenn der
+ * Griff die rechte Seite belegt. */
+.slider-box-value {
+  position: absolute;
+  font-size: var(--ca-fs-sm);
+  font-weight: 600;
+  color: rgb(var(--ca-fg));
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  user-select: none;
+  z-index: 2;
+}
+.slider-box-value[data-side="right"] {
+  right: var(--ca-pad-input-x);
+}
+.slider-box-value[data-side="left"] {
+  left: var(--ca-pad-input-x);
+}
+
+/* Unsichtbarer HTML-Schieberegler fuer Maus-, Touch- und Tastaturbedienung */
+.slider-box-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  z-index: 3;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.slider-box-input::-webkit-slider-runnable-track {
+  height: 100%;
+  background: transparent;
+  border: none;
+}
+
+.slider-box-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 0.5rem;
+  height: 100%;
+  background: transparent;
+  cursor: ew-resize;
+}
+
+.slider-box-input:disabled {
+  cursor: not-allowed;
+}
+
+/* Kein Rahmen beim Ziehen: wer den Regler mit der Maus anfasst, sieht bereits
+ * am Griff, wo er steht — der Ring war dort nur Laerm. Bei Bedienung ueber die
+ * Tastatur bleibt er, sonst waere nicht zu erkennen, welches Feld gerade
+ * gemeint ist. */
+.slider-box:has(.slider-box-input:focus-visible) {
+  background: rgb(var(--ca-bg));
+  box-shadow: 0 0 0 2px rgb(var(--ca-focus));
+  outline: none;
+}

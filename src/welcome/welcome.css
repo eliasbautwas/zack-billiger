@@ -1,0 +1,37 @@
+/* Willkommensseite. Gestaltung: Designvorgaben von Zack billiger. Kacheln und Knöpfe aus
+   shared/ui/styles/settings.css, Variablen aus src/shared/theme.js (welcome.js setzt sie an
+   :root). Hier nur Grundregeln, Spalte und die beiden gleich großen Wahlknöpfe. */
+*, ::before, ::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: rgb(var(--ca-bg)); }
+body {
+  margin: 0;
+  background: rgb(var(--ca-bg)); color: rgb(var(--ca-fg));
+  font: 400 var(--ca-fs-base)/var(--ca-lh-body) Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h3, p, ul, dl, dd { margin: 0; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+a { color: rgb(var(--ca-accent-text)); }
+:focus-visible { outline: 2px solid rgb(var(--ca-focus)); outline-offset: 2px; }
+
+main.welcome { max-width: 560px; margin: 0 auto; padding: 40px 16px 48px; }
+.welcome-head { display: flex; align-items: center; gap: 10px; margin: 0 var(--ca-card-pad-x) 24px; font-size: var(--ca-fs-lg); }
+.mark { display: grid; place-items: center; width: 28px; height: 28px; color: rgb(var(--ca-fg)); }
+.mark svg { width: 28px; height: 28px; }
+h1 { margin: 0 var(--ca-card-pad-x) 6px; font-size: var(--ca-fs-2xl); font-weight: 700; line-height: 1.25; }
+main.welcome .lead { margin: 0 var(--ca-card-pad-x) 24px; color: rgb(var(--ca-fg-muted)); }
+
+.settings-section-card p + p, .settings-section-card p + dl, .settings-section-card dl + p, .welcome-list + p { margin-top: var(--ca-stack-gap); }
+.welcome-list { padding-left: 1.2em; }
+.welcome-list li + li { margin-top: 2px; }
+.welcome-data dt { margin-top: 10px; font-weight: 600; }
+.welcome-data dd { margin-top: 2px; padding-left: 1.2em; position: relative; }
+.welcome-data dd::before { content: "•"; position: absolute; left: .3em; }
+.welcome-note { color: rgb(var(--ca-fg-muted)); font-size: var(--ca-fs-sm); }
+
+.welcome-choice { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ca-stack-gap); margin: 20px 0 24px; }
+.choice { min-height: 48px; padding: 8px 14px; font-size: var(--ca-fs-base); line-height: 1.3; }
+.welcome-next { margin: 14px var(--ca-card-pad-x) 24px; }
+.welcome-next .welcome-note { margin-top: 4px; }
+@media (max-width: 440px) { .welcome-choice { grid-template-columns: 1fr; } }

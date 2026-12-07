@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Willkommen bei Zack billiger</title>
+  <!-- Schrift und Kacheln wie im Popup (shared/ui, Paket: src/zack/). -->
+  <link rel="stylesheet" href="../zack/styles/fonts.css">
+  <link rel="stylesheet" href="../zack/styles/settings.css">
+  <link rel="stylesheet" href="welcome.css">
+</head>
+<body>
+  <main class="settings-page-body welcome">
+    <header class="welcome-head">
+      <span class="mark" id="mark"></span>
+      <span class="welcome-wordmark" id="wordmark">Zack billiger</span>
+    </header>
+    <h1>Willkommen bei Zack billiger</h1>
+    <p class="lead">Zack billiger räumt AliExpress auf und findet dasselbe Produkt billiger.</p>
+
+    <h3 class="settings-card-title">Preisvergleich mit Teilen</h3>
+    <section class="settings-section-card" aria-label="Preisvergleich mit Teilen">
+      <p>Der Preisvergleich findet dasselbe Produkt und Ähnliches billiger, auch in einer gemeinsamen Datenbank, die alle mit gesehenen Angeboten füllen. Je mehr teilen, desto besser die Treffer.</p>
+      <dl class="welcome-data">
+        <dt>Mit Teilen gehen an Zack billiger</dt>
+        <dd>Angebote, die du ansiehst: Artikel, Varianten, Preise, Versand, Lieferland, Kombi-Knaller (auf Kombi-Seiten auch die nachgeladenen)</dd>
+        <dd>Beim Vergleich: Artikelnummer, Variante, Titel, Merkmale, Preis, Menge und Versand</dd>
+        <dd>Beim Vergleich außerdem: Treffer von bis zu drei Suchen und Angaben von bis zu fünf Angebotsseiten, die die Erweiterung dafür in deinem Browser bei AliExpress abruft. AliExpress sieht sie als deine Suchen und Seitenaufrufe.</dd>
+        <dd>Deine Suchbegriffe in der Kombi-Suche</dd>
+        <dt>Nie</dt>
+        <dd>Dein Konto, deine Bestellungen, dein Warenkorb und wer etwas angesehen hat</dd>
+      </dl>
+      <p class="welcome-note">Zum Suchen und Vergleichen gehen Produktangaben und Suchbegriffe an AliExpress (Partner-Schnittstelle, Singapur) und über OpenRouter an KI-Dienste außerhalb der EU, vor allem in den USA (Google, TypeSafe, Voyage AI). Dort gilt nicht überall das Datenschutzniveau der EU. Links auf gefundene Angebote sind Affiliate-Links: Kaufst du darüber, erhält Zack billiger eine Provision, ohne Mehrkosten für dich. Teilen kannst du jederzeit im Popup ausschalten.
+        <a id="privacy" target="_blank" rel="noopener">Datenschutzerklärung</a> · <a id="terms" target="_blank" rel="noopener">Nutzungsbedingungen</a></p>
+    </section>
+
+    <!-- Zwei gleich große Wege direkt nebeneinander, keiner vorausgewählt. -->
+    <div class="welcome-choice">
+      <button type="button" class="settings-primary choice" id="share">Teilen einschalten und Preise vergleichen</button>
+      <button type="button" class="settings-secondary choice" id="skip">Ohne Preisvergleich weiter</button>
+    </div>
+    <div class="welcome-next" id="next" role="status" hidden>
+      <p id="status"></p>
+      <p class="welcome-note" id="reload">Schon offene AliExpress-Tabs einmal neu laden. <a id="shop" href="https://www.aliexpress.com/" target="_blank" rel="noopener">Zu AliExpress</a></p>
+    </div>
+    <p id="error" class="settings-error" role="alert" hidden></p>
+
+    <h3 class="settings-card-title">Läuft auch ohne Teilen</h3>
+    <section class="settings-section-card" aria-label="Läuft auch ohne Teilen">
+      <ul class="welcome-list">
+        <li>Kombi-Knaller, Werbung, Zeitdruck und Pop-ups ausblenden</li>
+        <li>Preis mit Versand neben dem Preis</li>
+        <li>Gutschein-Codes im Warenkorb</li>
+      </ul>
+      <p class="welcome-note">Dafür geht nichts von den Seiten, die du ansiehst, an uns. Ohne Teilen holt die Erweiterung nur ihre Konfiguration ab.</p>
+    </section>
+  </main>
+  <script src="../shared/messages.js"></script>
+  <script src="../shared/theme.js"></script>
+  <script src="welcome.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+/* Gestaltung: Designvorgaben von Zack billiger. Kacheln, Zeilen, Schalter und
+   Knöpfe kommen unverändert aus den Einstellungen der Zack-Apps
+   (settings.css), die Variablen aus src/shared/theme.js
+   (popup.js setzt sie an :root). Hier stehen nur die Grundregeln, die in den
+   Apps Tailwind mitbringt, und der Kopf. */
+*, ::before, ::after { box-sizing: border-box; }
+[hidden] { display: none !important; } /* wie Tailwind: Klassen mit display überstimmen hidden sonst */
+html { background: rgb(var(--ca-bg)); }
+body {
+  margin: 0; width: 320px;
+  background: rgb(var(--ca-bg)); color: rgb(var(--ca-fg));
+  font: 400 var(--ca-fs-sm)/var(--ca-lh-body) Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased; user-select: none;
+}
+h1, h3, p { margin: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid rgb(var(--ca-focus)); outline-offset: 2px; }
+::selection { background: rgb(var(--ca-accent) / .28); }
+
+main.settings-page-body { padding: 12px 12px 14px; }
+.popup-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--ca-h-control);
+  margin: 0 var(--ca-card-pad-x) 14px;
+}
+.mark { display: grid; place-items: center; width: 24px; height: 24px; color: rgb(var(--ca-fg)); }
+.mark svg { width: 24px; height: 24px; }
+h1 { flex: 1; font-size: var(--ca-fs-lg); font-weight: 500; line-height: 1.2; }
+
+/* Hauptschalter im Kopf neben dem Schriftzug; aus: die übrigen Schalter gedämpft und gesperrt */
+.main-switch { flex: none; display: grid; place-items: center; cursor: pointer; }
+.popup-note { margin: -8px 0 16px var(--ca-card-pad-x); color: rgb(var(--ca-fg-muted)); font-size: var(--ca-fs-xs); }
+.popup-links { margin: -6px 0 0; text-align: center; }
+body.is-off .settings-section-card { opacity: .5; }
+
+/* Zeile zur Kombi-Knaller-Seite: sieht aus wie die Schalterzeilen, rechts ein Pfeil statt Schalter */
+.field.link-field { cursor: pointer; text-decoration: none; color: inherit; }
+.link-arrow { color: rgb(var(--ca-fg-muted)); font-size: 20px; line-height: 1; padding-right: 14px; transition: color .15s; }
+.link-field:hover .link-arrow { color: rgb(var(--ca-accent-text)); }
+
+.field.toggle-field { cursor: pointer; }
+.field-label { font-variant-numeric: tabular-nums; }
+.popup-note a { color: rgb(var(--ca-accent-text)); }
+.settings-error { margin: var(--ca-stack-gap) 0 0; }

@@ -1,0 +1,114 @@
+{
+  "manifest_version": 3,
+  "name": "Zack billiger",
+  "version": "0.2.148",
+  "description": "Findet dasselbe Produkt auf AliExpress billiger, zeigt den Preis mit Versand und blendet Kombi-Knaller, Werbung und Pop-ups aus.",
+  "minimum_chrome_version": "111",
+  "background": {
+    "service_worker": "src/background/service-worker.js"
+  },
+  "action": {
+    "default_title": "Zack billiger – Preise vergleichen und AliExpress aufräumen",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "assets/icons/icon-on-16.png",
+      "32": "assets/icons/icon-on-32.png"
+    }
+  },
+  "icons": {
+    "16": "assets/icons/icon-on-16.png",
+    "32": "assets/icons/icon-on-32.png",
+    "48": "assets/icons/icon-on-48.png",
+    "128": "assets/icons/icon-on-128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.aliexpress.com/*"
+      ],
+      "js": [
+        "src/shared/messages.js",
+        "src/shared/theme.js",
+        "src/shared/offer-match.js",
+        "src/shared/search-queries.js",
+        "src/shared/coupon-codes.js",
+        "src/shared/fetch-contracts.js",
+        "src/shared/extension-contracts.js",
+        "src/shared/page-profile.js",
+        "src/shared/offer-reading.js",
+        "src/shared/fetch-classify.js",
+        "src/shared/bundle-deals.js",
+        "src/content/page-watch.js",
+        "src/content/feature.js",
+        "src/content/kombi-filter.js",
+        "src/content/popup-detect.js",
+        "src/content/clean-detect.js",
+        "src/content/offer-read.js",
+        "src/content/fetch-client.js",
+        "src/content/content-script.js",
+        "src/content/kombi-bridge.js",
+        "src/content/popup-blocker.js",
+        "src/content/clean-blocker.js",
+        "src/content/coupon-panel.js",
+        "src/content/cart-select-all.js",
+        "src/content/kombi-feed.js",
+        "src/content/bundle-bar.js",
+        "src/shared/compare-contracts.js",
+        "src/content/panel-v2.js",
+        "src/content/compare-run.js",
+        "src/content/price-total.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://*.aliexpress.com/item/*",
+        "https://*.aliexpress.com/ssr/300000512/*"
+      ],
+      "js": [
+        "src/page/product-data-bridge.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://*.aliexpress.com/p/shoppingcart/*",
+        "https://*.aliexpress.com/p/trade/*"
+      ],
+      "js": [
+        "src/page/coupon-codes-bridge.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://*.aliexpress.com/ssr/300000512/*"
+      ],
+      "js": [
+        "src/page/bundle-bridge.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/zack/fonts/roboto/*.woff2",
+        "src/zack/fonts/roboto-mono/*.woff2"
+      ],
+      "matches": [
+        "https://*.aliexpress.com/*"
+      ]
+    }
+  ],
+  "permissions": [
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://*.aliexpress.com/*"
+  ]
+}

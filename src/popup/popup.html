@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Zack billiger</title>
+  <!-- Schrift und Einstellungs-Kacheln der Zack-Apps, unverändert aus shared/ui (Paket: src/zack/). -->
+  <link rel="stylesheet" href="../zack/styles/fonts.css">
+  <link rel="stylesheet" href="../zack/styles/settings.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="settings-page-body">
+    <header class="popup-head">
+      <span class="mark" id="mark"></span>
+      <h1>Zack billiger</h1>
+      <!-- Hauptschalter im Kopf. Aus: keine Funktion auf AliExpress, nichts wird gelesen, geteilt oder abgerufen. -->
+      <label class="main-switch" title="Aus: keine Funktion auf AliExpress, nichts wird gelesen, geteilt oder beim Suchdienst abgerufen">
+        <input class="settings-toggle-input" type="checkbox" role="switch" id="active" aria-label="Zack billiger an">
+      </label>
+    </header>
+    <p id="paused" class="popup-note" role="status" hidden></p>
+
+    <h3 class="settings-card-title">Aufräumen</h3>
+    <section class="settings-section-card" aria-label="Aufräumen">
+      <label class="field toggle-field" title="Kombi-Knaller auf Startseite und Suche ausblenden">
+        <span class="field-label">Kombi-Knaller ausblenden</span>
+        <span class="field-control"><input class="settings-toggle-input" type="checkbox" role="switch" id="enabled"></span>
+      </label>
+      <label class="field toggle-field" title="Werbekarten, Timer und Knappheitshinweise ausblenden">
+        <span class="field-label">Werbung und Zeitdruck ausblenden</span>
+        <span class="field-control"><input class="settings-toggle-input" type="checkbox" role="switch" id="cleanMode"></span>
+      </label>
+      <label class="field toggle-field" title="Pop-ups ausblenden, die von selbst aufgehen; mit „anzeigen“ holst du sie zurück">
+        <span class="field-label">Pop-ups ausblenden</span>
+        <span class="field-control"><input class="settings-toggle-input" type="checkbox" role="switch" id="popupBlocker"></span>
+      </label>
+    </section>
+
+    <h3 class="settings-card-title">Sparen</h3>
+    <section class="settings-section-card" aria-label="Sparen">
+      <label class="field toggle-field" title="Knopf „Zack billiger?“ unten auf Produktseiten anzeigen. Der Vergleich fragt beim ersten Klick nach Teilen">
+        <span class="field-label">Preisvergleich auf Produktseiten</span>
+        <span class="field-control"><input class="settings-toggle-input" type="checkbox" role="switch" id="productButton"></span>
+      </label>
+      <label class="field toggle-field" title="Klein neben dem Preis: was die gewählte Menge mit Versand kostet, wo belegt mit Einfuhrabgaben. Gutscheine und Münzen sind nicht enthalten">
+        <span class="field-label">Preis mit Versand anzeigen</span>
+        <span class="field-control"><input class="settings-toggle-input" type="checkbox" role="switch" id="priceTotal"></span>
+      </label>
+      <!-- Zeile wie die Schalter, statt eines eigenen Knopfs: öffnet die Kombi-Knaller-Seite. -->
+      <a class="field action-field link-field" id="bundleLink" target="_blank" rel="noopener" title="Öffnet die Kombi-Knaller-Seite von AliExpress mit Suchfeld">
+        <span class="field-label">Kombi-Knaller durchsuchen</span>
+        <span class="field-control link-arrow" aria-hidden="true">›</span>
+      </a>
+    </section>
+
+    <h3 class="settings-card-title">Teilen</h3>
+    <section class="settings-section-card" aria-label="Teilen">
+      <label class="field toggle-field" title="Sendet gesehene Angebote, Vergleichsdaten samt Suchtreffern und Kombi-Suchen an Zack billiger. Preisvergleich und Kombi-Suche brauchen Teilen">
+        <span class="field-label">Teilen</span>
+        <span class="field-control"><input class="settings-toggle-input" type="checkbox" role="switch" id="sharing"></span>
+      </label>
+    </section>
+    <p class="popup-note popup-links" id="dataNote"><a href="../welcome/welcome.html" target="_blank" rel="noopener">Was wird geteilt?</a> · <a id="privacy" target="_blank" rel="noopener">Datenschutz</a> · <a id="terms" target="_blank" rel="noopener">Nutzungsbedingungen</a></p>
+
+    <p id="error" class="settings-error" role="alert" hidden></p>
+  </main>
+  <script src="../shared/messages.js"></script>
+  <script src="../shared/theme.js"></script>
+  <script src="../shared/bundle-deals.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
