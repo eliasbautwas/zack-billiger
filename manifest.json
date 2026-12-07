@@ -1,14 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "Zack billiger",
-  "version": "0.2.148",
-  "description": "Findet dasselbe Produkt auf AliExpress billiger, zeigt den Preis mit Versand und blendet Kombi-Knaller, Werbung und Pop-ups aus.",
+  "name": "__MSG_brand__",
+  "default_locale": "en",
+  "version": "0.2.152",
+  "description": "__MSG_extensionDescription__",
   "minimum_chrome_version": "111",
   "background": {
     "service_worker": "src/background/service-worker.js"
   },
   "action": {
-    "default_title": "Zack billiger – Preise vergleichen und AliExpress aufräumen",
+    "default_title": "__MSG_extensionAction__",
     "default_popup": "src/popup/popup.html",
     "default_icon": {
       "16": "assets/icons/icon-on-16.png",
@@ -28,6 +29,7 @@
       ],
       "js": [
         "src/shared/messages.js",
+        "src/shared/i18n.js",
         "src/shared/theme.js",
         "src/shared/offer-match.js",
         "src/shared/search-queries.js",

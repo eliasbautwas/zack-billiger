@@ -452,6 +452,7 @@
     const sharedAmount = S.number({ min: 0, max: p.sharePriceMax });
     // Preis > 0 und mindestens sharePriceMin: winzige Preise stünden sonst in jeder Suche vorn.
     const sharedPrice = S.number({ min: p.sharePriceMin, max: p.sharePriceMax });
+    const searchTerm = S.string({ minLength: 1, maxLength: 120, check: (s) => !s.trim() ? 'leer' : noControl(s) });
 
     // Sendevertrag eines Kombi-Knallers (OFFER_RECORD ohne firstSeen, lastSeen, seenCount).
     // gone: true nur nach belegter Lesung; der Dienst merkt es nur als Zustand eines schon
@@ -469,7 +470,8 @@
       imageId: S.nullable(imageIdText),
       path: S.nullable(bundlePath),
       gone: S.boolean(),
-    }, { check: bundleKeyProblem });
+      searchTerm,
+    }, { check: bundleKeyProblem, optional: ['searchTerm'] });
 
     // Sendevertrag eines Angebotsstands: Profil des Angebots, wie die Seite es gezeigt hat, mit
     // den Grenzen der Anfragen (REQUEST_PROFILE). seenAt auf die Stunde.
@@ -500,8 +502,8 @@
     const SHARE_OFFER = S.object({
       id: itemId, title: plainText(300), price: S.nullable(S.number({ min: p.sharePriceMin, max: p.sharePriceMax })),
       currency: currencyCode, shipTo: shipToCode, seenAt: hourStamp,
-      categoryPath: sharedCategoryPath, imageId: S.nullable(imageIdText),
-    });
+      categoryPath: sharedCategoryPath, imageId: S.nullable(imageIdText), searchTerm,
+    }, { optional: ['searchTerm'] });
     const PRODUCTS_PUT_REQUEST = S.object({ offers: packet(SHARE_OFFER) });
     const OFFERS_PUT_REQUEST = S.object({ offers: packet(SHARE_BUNDLE) });
     const OFFERS_DETAILS_PUT_REQUEST = S.object({ details: packet(SHARE_DETAILS) });

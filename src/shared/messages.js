@@ -4,7 +4,39 @@
 // Module laden. Es legt `NOCHBILLIGER_SHARED` global ab; Node-Tests holen es per require.
 
 (function (root) {
+  function sharingPermissions() {
+    const data = (root.browser ?? root.chrome)?.runtime?.getManifest?.()
+      .browser_specific_settings?.gecko?.data_collection_permissions?.optional;
+    return data?.length ? { data_collection: data } : null;
+  }
+
+  async function setSharing(on) {
+    const api = root.browser ?? root.chrome;
+    const permissions = sharingPermissions();
+    if (on && permissions && !(await api.permissions.request(permissions))) return false;
+    await api.storage.local.set(on ? { saveOffers: true, saveOffersSince: Date.now(), recording: true } : { saveOffers: false, saveOffersSince: null });
+    if (!on && permissions) await api.permissions.remove(permissions);
+    return on;
+  }
+
+  function hasSharingPermission() {
+    const permissions = sharingPermissions();
+    return permissions ? (root.browser ?? root.chrome).permissions.contains(permissions) : true;
+  }
+
+  function submittedSearchTerm(href) {
+    try {
+      const url = new URL(href);
+      if (url.protocol !== 'https:' || !/^(?:[a-z0-9-]+\.)*aliexpress\.com$/i.test(url.hostname)
+        || !/^\/w\/wholesale-[^/]+\.html$/i.test(url.pathname)) return null;
+      const terms = url.searchParams.getAll('SearchText');
+      const term = terms.length === 1 ? terms[0].trim().replace(/ +/g, ' ') : '';
+      return term.length > 0 && term.length <= 120 && !/[\u0000-\u001f\u007f-\u009f\ufffd]/u.test(term) ? term : null;
+    } catch { return null; }
+  }
+
   const shared = Object.freeze({
+    submittedSearchTerm,
     MESSAGES: Object.freeze({
       // Seitenkontext -> Dienst: { type, count } — so viele Angebote sind auf
       // dieser Seite gerade ausgeblendet. Antwort: { ok: true }.
@@ -100,8 +132,8 @@
       // und löschen; Neuladen öffnet die Suche nicht erneut.
       // Antwort: { ok, mark: { query, items } | null }.
       TAKE_BUNDLE_SEARCH: 'take-bundle-search',
-      // Panel -> Dienst: { type } — „Was wird geteilt?“: Willkommensseite (src/welcome/) im Tab
-      // rechts daneben öffnen. Antwort: { ok, error? }.
+      // Seitenkontext -> Dienst: { type, details? } — Willkommensseite im Tab rechts daneben öffnen.
+      // details: true öffnet „Was wird gespeichert?“. Antwort: { ok, error? }.
       OPEN_WELCOME: 'open-welcome',
     }),
     // Skript der Erweiterung <-> Brücke im Seitenkontext (src/page/product-data-bridge.js),
@@ -198,15 +230,12 @@
       // Teilen und zugleich die Zustimmung: gelesene Angebote und Kombi-Knaller an die gemeinsame
       // Datenbank senden und dort suchen; ohne Teilen kein Preisvergleich und nichts aus besuchten
       // Seiten an unsere Dienste. Nach der Installation aus, die Willkommensseite fragt.
-      sharing: false,
+      saveOffers: false,
+      saveOffersSince: null,
     }),
-    // „Teilen einschalten“ (Willkommensseite, Popup, Panel): Teilen sendet nur Mitgelesenes,
-    // deshalb schaltet ein Klick Mitlesen mit ein.
-    SHARE_ON: Object.freeze({ sharing: true, recording: true }),
-    // Datenschutzerklärung (Willkommensseite, Popup).
-    PRIVACY_URL: 'https://zack-billiger.com/de/datenschutz.html',
-    // Nutzungsbedingungen (gelten auch für die Erweiterung; Willkommensseite, Popup).
-    TERMS_URL: 'https://zack-billiger.com/de/nutzungsbedingungen.html',
+    sharingPermissions,
+    setSharing,
+    hasSharingPermission,
   });
 
   root.NOCHBILLIGER_SHARED = shared;

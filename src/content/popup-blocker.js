@@ -24,6 +24,7 @@
 (function () {
   // Abhängigkeiten liest start (feature.js prüft needs).
   let classifyPopup, isCompanion, isQuietPage, KEEP, WATCH, THEME;
+  const { language, message: t, html, integer, pluralKey } = globalThis.NOCHBILLIGER_I18N;
   const MARK = 'data-nochbilliger-popup';
   const UNLOCK = 'data-nochbilliger-unlock';
   const USER_WINDOW_MS = 10000; // so lange nach Klick/Taste/Absenden gilt ein neues Fenster als vom Nutzer gewollt
@@ -273,6 +274,7 @@
       THEME.ensureFonts(document);
       const host = document.createElement('div');
       host.setAttribute('data-zack-billiger', 'popup-hint');
+      host.setAttribute('lang', language);
       const shadow = host.attachShadow({ mode: 'open' });
       shadow.innerHTML = `<style>
         :host { all: initial; }
@@ -287,15 +289,15 @@
         .hint.mini:hover, .hint.mini:focus-within { opacity: 1; }
         .hint.mini .text, .hint.mini .sep { display: none; }
         .hint.mini button { width: 10px; height: 10px; padding: 0; font-size: 0; background: rgb(var(--ca-fg-muted)); }
-      </style><div class="hint" role="status"><span class="text"></span><span class="sep">·</span><button type="button">anzeigen</button></div>`;
+      </style><div class="hint" role="status"><span class="text"></span><span class="sep">·</span><button type="button" aria-label="${html('popupRestoreLabel')}">${html('popupRestore')}</button></div>`;
       const button = shadow.querySelector('button');
       button.addEventListener('click', pause);
       document.body.appendChild(host);
       hint = { host, box: shadow.querySelector('.hint'), text: shadow.querySelector('.text'), button, timer: null };
     }
-    const label = count === 1 ? '1 Pop-up ausgeblendet' : `${count} Pop-ups ausgeblendet`;
+    const label = t(pluralKey('popupHidden', count), { n: integer(count) });
     hint.text.textContent = label;
-    hint.button.title = `${label} · anzeigen`;
+    hint.button.title = t('popupHiddenTip', { status: label });
     hint.box.classList.remove('mini');
     clearTimeout(hint.timer);
     hint.timer = null;

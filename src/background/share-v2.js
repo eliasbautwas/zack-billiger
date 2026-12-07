@@ -53,10 +53,12 @@
     const on = async () => (await gate()) === 'on';
     const offReason = (g) => (g === 'paused' ? 'main_off' : 'sharing_off');
     const paramsNow = async () => ({ ...DEFAULT_SEARCH_PARAMS, ...((await params()) || {}) });
+    const activeRequests = new Set();
 
     async function call(path, { method = 'GET', body = null, timeoutMs }) {
       if (!base) return { kind: 'error', reason: 'kein KI-Suchdienst eingetragen' };
       const controller = typeof AbortController === 'function' ? new AbortController() : null;
+      if (controller) activeRequests.add(controller);
       let timer = null;
       const timeout = new Promise((resolve) => {
         timer = setTimeout(() => { controller?.abort(); resolve({ kind: 'timeout' }); }, Math.max(1, timeoutMs));
@@ -76,6 +78,7 @@
         return await Promise.race([request, timeout]);
       } finally {
         clearTimeout(timer);
+        activeRequests.delete(controller);
       }
     }
 
@@ -177,7 +180,14 @@
       // Direkt vor dem Senden erneut: wer gerade abschaltet, schickt nichts mehr.
       const g = await gate();
       if (g !== 'on') return tally(0, drop.length, packet.length, offReason(g));
-      const r = await call(path, { method: 'POST', body: JSON.stringify(body), timeoutMs: p.catalogReadTimeoutMs });
+      const post = (entries) => call(path, { method: 'POST', body: JSON.stringify({ [field]: entries }), timeoutMs: p.catalogReadTimeoutMs });
+      let r = await post(body[field]);
+      // Ältere Dienste lehnen das neue Feld ab. Angebotsdaten können dort weiterhin ankommen.
+      if (r.kind === 'http' && r.status === 400 && body[field].some((row) => row.searchTerm)) {
+        const after = await gate();
+        if (after !== 'on') return tally(0, drop.length, packet.length, offReason(after));
+        r = await post(body[field].map(({ searchTerm, ...row }) => row));
+      }
       const keys = packet.map((row) => row.key);
       if (r.kind === 'http' && r.status === 200 && isObject(r.data) && r.data.live === true) {
         await store.removeOutbox(keys);
@@ -257,14 +267,16 @@
 
     async function clearNow() {
       if (timer) { clearTimer(timer); timer = null; }
+      if (store.clearOutbox) return store.clearOutbox();
       const p = await paramsNow();
       // localOutboxMax ist die Obergrenze des Postausgangs: eine Runde leert ihn.
       const rows = await store.listOutbox(p.localOutboxMax);
       if (rows.length) await store.removeOutbox(rows.map((row) => row.key));
     }
 
-    /** Schalter aus: laufenden Versand abwarten, wartende Einträge verwerfen, Planung absagen. */
+    /** Widerruf: laufende Anfragen abbrechen und den Postausgang leeren. */
     async function clear() {
+      for (const controller of activeRequests) controller.abort();
       if (flushing) await flushing.catch(() => {});
       await clearNow();
     }

@@ -12,7 +12,7 @@ Pop-ups aus.
 - **AliExpress aufräumen:** Kombi-Knaller, Anzeigen, Countdown-Timer und Pop-ups ausblenden.
   Beim Ausschalten werden die ausgeblendeten Elemente wieder sichtbar.
 - **Gutscheine und Kombi-Leiste:** den AliExpress-Gutscheincode im Warenkorb anzeigen und
-  mit „Teilen“ Kombi-Knaller-Seiten durchsuchen.
+  mit deiner Erlaubnis Kombi-Knaller-Seiten durchsuchen.
 
 Den aktuellen Stand zur Store-Installation findest du auf der
 [Projektseite der Erweiterung](https://zack-billiger.com/de/aliexpress-erweiterung.html).
@@ -31,17 +31,18 @@ Der Quelltext ist unter der unten genannten Lizenz öffentlich einsehbar (source
 |---|---|
 | Welche Rechte braucht die Erweiterung? | [`manifest.json`](manifest.json) mit `storage`, `alarms` und Seitenzugriff auf `*.aliexpress.com` |
 | Was passiert im Hintergrund, wann geht etwas an unseren Dienst? | [`src/background/service-worker.js`](src/background/service-worker.js), Prüfung der Zustimmung in `hasConsent` |
-| Zustimmung zum Teilen | [`src/welcome/`](src/welcome/) (Willkommensseite nach der Installation), Schalter im [`src/popup/`](src/popup/) |
-| Was wird beim Teilen gesendet? | [`src/background/share-v2.js`](src/background/share-v2.js) und der Postausgang [`src/shared/offer-store.js`](src/shared/offer-store.js) |
+| Erlaubnis zum Speichern | [`src/welcome/`](src/welcome/) (Willkommensseite nach der Installation), Schalter im [`src/popup/`](src/popup/) |
+| Welche Daten werden gespeichert? | [`src/background/share-v2.js`](src/background/share-v2.js) und der Postausgang [`src/shared/offer-store.js`](src/shared/offer-store.js) |
 | Preisvergleich, Suchen im Browser und nachgelesene Angebote | [`src/content/compare-run.js`](src/content/compare-run.js), Versand in [`src/background/compare.js`](src/background/compare.js) |
 | Adressen des Dienstes und Grundeinstellungen | [`src/shared/messages.js`](src/shared/messages.js) |
 | Abruf von Schaltern und Erkennungslisten | [`src/background/fetch-remote.js`](src/background/fetch-remote.js) |
 
-„Teilen“ ist nach der Installation aus. Solange die Erweiterung eingeschaltet ist, fragt sie
+Das Speichern ist nach der Installation aus. Solange die Erweiterung eingeschaltet ist, fragt sie
 auch ohne diese Einwilligung die Konfiguration mit ihrer Versionsnummer beim Dienst ab.
 
-Mit „Teilen“ kann die Erweiterung Angaben zu angesehenen Angeboten und Suchbegriffe aus
-der Kombi-Leiste an den Dienst senden. Ein per Klick gestarteter Preisvergleich sendet
+Mit deiner Erlaubnis speichert Zack billiger angesehene Angebote und ordnet abgeschickte
+AliExpress-Suchbegriffe den passenden Treffern zu. Die Kombi-Leiste sendet den Suchbegriff
+an den Dienst, um nach Angeboten zu suchen. Ein per Klick gestarteter Preisvergleich sendet
 die Daten des gewählten Produkts. Je nach Vergleich führt die Erweiterung zusätzlich bis
 zu drei AliExpress-Suchen in deinem Browser aus und liest Angebotsseiten nach. Die dabei
 gelesenen Suchtreffer und Angebotsdaten fließen ebenfalls in den Vergleich ein.

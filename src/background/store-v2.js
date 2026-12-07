@@ -30,7 +30,7 @@
     async function share(entries) {
       if (!entries.length || (await sharing()) !== true) return;
       try {
-        if (await store.putOutbox(entries, { share: true })) onOutbox();
+        if (await store.putOutbox(entries, { share: true, allowed: sharing })) onOutbox();
       } catch (err) {
         console.error(err);
       }

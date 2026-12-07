@@ -95,7 +95,7 @@
     const path = B.bundlePath(location.href);
     const origin = location.origin;
     const { signal } = ctx;
-    const sharing = () => ctx.setting('sharing') === true;
+    const sharing = () => ctx.setting('saveOffers') === true;
     const marketNow = () => B.feedMarket(fetcher.context());
     // Kombi-Seite oder Markt (Shop, Währung, Lieferland) gewechselt: dieser Durchgang gilt nicht mehr.
     const moved = () => B.bundlePath(location.href) !== path || marketNow() !== market;

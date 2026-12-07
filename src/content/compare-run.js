@@ -629,12 +629,10 @@
     /** „Teilen einschalten“ im Panel: Teilen samt Mitlesen einschalten, dann sofort vergleichen. */
     async function enableSharing() {
       try {
-        await chrome.storage.local.set({ ...shared.SHARE_ON });
+        await send({ type: MESSAGES.OPEN_WELCOME });
       } catch {
         if (open && !consent) panel?.render({ phase: 'consent' });
-        return;
       }
-      setConsent(true);
     }
 
     // ------------------------------------------------------------ Panel
@@ -664,7 +662,7 @@
       panel.onOpen(onOpen);
       panel.onClose(onClose);
       panel.onConsent?.(() => { enableSharing(); });
-      panel.onExplain?.(() => { send({ type: MESSAGES.OPEN_WELCOME }); });
+      panel.onExplain?.(() => { send({ type: MESSAGES.OPEN_WELCOME, details: true }); });
       if (reference) panel.setReference?.(reference);
     }
 
@@ -993,17 +991,17 @@
     if (!ITEM_PATH.test(path) && !kombi) return null;
     // Eigener Schalter und Hauptschalter (SETTINGS.active) müssen beide an sein; der Vergleich
     // selbst braucht zusätzlich Teilen (Zustimmung), sonst bittet das Panel darum.
-    const stored = await deps.chrome.storage.local.get({ active: shared.SETTINGS.active, productButton: shared.SETTINGS.productButton, sharing: shared.SETTINGS.sharing, featureConfig: null });
+    const stored = await deps.chrome.storage.local.get({ active: shared.SETTINGS.active, productButton: shared.SETTINGS.productButton, saveOffers: shared.SETTINGS.saveOffers, featureConfig: null });
     const isOn = () => stored.active !== false && stored.productButton !== false;
-    const hasConsent = () => stored.active !== false && stored.sharing === true;
+    const hasConsent = () => stored.active !== false && stored.saveOffers === true;
     // Browsersuche nur mit der Zusage des Suchdienstes (GET /config, fetch-remote.js: featureConfig):
     // ein älterer Dienst kennt das Feld browserSearch nicht und wiese die Anfrage ab; false ist sein Not-Aus.
     const browserSearch = () => stored.featureConfig?.features?.compareSearch === true;
     const controller = createController({ ...deps, kombi, consent: hasConsent(), browserSearch });
     const switched = (changes, area) => {
       if (area === 'local' && 'featureConfig' in changes) stored.featureConfig = changes.featureConfig.newValue;
-      if (area !== 'local' || !['productButton', 'active', 'sharing'].some((key) => key in changes)) return false;
-      for (const key of ['active', 'productButton', 'sharing']) if (key in changes) stored[key] = changes[key].newValue;
+      if (area !== 'local' || !['productButton', 'active', 'saveOffers'].some((key) => key in changes)) return false;
+      for (const key of ['active', 'productButton', 'saveOffers']) if (key in changes) stored[key] = changes[key].newValue;
       controller.setConsent(hasConsent());
       return 'productButton' in changes || 'active' in changes;
     };
@@ -1045,7 +1043,7 @@
   if (typeof module === 'object' && module.exports) {
     module.exports = api;
   } else if (root.location && (ITEM_PATH.test(root.location.pathname) || KOMBI_PATH.test(root.location.pathname)) && root.chrome?.runtime?.id) {
-    boot({ window: root, document: root.document, location: root.location, chrome: root.chrome })
+    boot({ window: root.window || root, document: root.document, location: root.location, chrome: root.chrome })
       .catch((err) => console.error('Zack billiger Preisvergleich:', err));
   }
 })(globalThis);

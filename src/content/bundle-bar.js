@@ -32,9 +32,10 @@
 // Gestaltung: Designvorgaben von Zack billiger, Abschnitt Kombi-Leiste.
 
 (function () {
-  const { MESSAGES, BUNDLE_BRIDGE, SHARE_ON } = globalThis.NOCHBILLIGER_SHARED;
+  const { MESSAGES, BUNDLE_BRIDGE } = globalThis.NOCHBILLIGER_SHARED;
 
   // Eigene Oberfläche (page-watch.js, OWN_UI): Aufräumen und Beobachter lassen sie in Ruhe.
+  const { language, locale, message: t, html } = globalThis.NOCHBILLIGER_I18N;
   const HOST_ID = 'nochbilliger-bundle-bar';
   const DEBOUNCE_MS = 600;
   const SIMILAR_MS = 1500; // Pause vor der Vektorsuche (siehe oben)
@@ -81,8 +82,8 @@
   function money(item) {
     try {
       const text = item.currency
-        ? new Intl.NumberFormat('de-DE', { style: 'currency', currency: item.currency }).format(item.price)
-        : new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(item.price);
+        ? new Intl.NumberFormat(locale, { style: 'currency', currency: item.currency }).format(item.price)
+        : new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(item.price);
       return item.priceFrom ? `ab ${text}` : text;
     } catch {
       return String(item.price);
@@ -200,7 +201,7 @@
     // shareNow: Wert aus dem Speicherwechsel selbst; der Einstellungs-Cache des Rahmens kann beim
     // Wechsel noch den alten Stand haben (laufender Abruf nach pageshow).
     let shareNow = null;
-    const sharing = () => (shareNow ?? ctx.setting('sharing') === true) && ctx.setting('recording') === true;
+    const sharing = () => (shareNow ?? ctx.setting('saveOffers') === true) && ctx.setting('recording') === true;
     const currency = () => pageCurrency || globalThis.NOCHBILLIGER_FETCH?.context?.()?.currency || null;
 
     // ---------------------------------------------------------- Oberfläche
@@ -209,10 +210,11 @@
     const host = document.createElement('div');
     host.id = HOST_ID;
     host.setAttribute('data-zack-billiger', 'bundle-bar');
+    host.setAttribute('lang', language);
     const shadow = host.attachShadow({ mode: 'open' });
-    shadow.innerHTML = `<style>${css(THEME)}</style><div class="wrap" role="search" aria-label="Kombi-Knaller durchsuchen">
-      <form class="pill">${THEME.LOGO}<input type="search" placeholder="Kombi-Knaller durchsuchen" aria-label="Kombi-Knaller durchsuchen" maxlength="80" autocomplete="off">
-        <button type="submit" class="icon" aria-label="Suchen">${SEARCH_ICON}</button></form>
+    shadow.innerHTML = `<style>${css(THEME)}</style><div class="wrap" role="search" aria-label="${html('bundleSearch')}">
+      <form class="pill">${THEME.LOGO}<input type="search" placeholder="${html('bundleSearch')}" aria-label="${html('bundleSearch')}" maxlength="80" autocomplete="off">
+        <button type="submit" class="icon" aria-label="${html('bundleSearchSubmit')}">${SEARCH_ICON}</button></form>
       <div class="drawer" hidden></div></div>`;
     const form = shadow.querySelector('form');
     const input = shadow.querySelector('input');
@@ -432,9 +434,11 @@
       }
       const button = event.target.closest('button');
       // „Teilen einschalten“: die Suche startet über den Speicherwechsel (onShare).
-      if (button?.dataset.share) { chrome.storage.local.set({ ...SHARE_ON }).catch(ctx.fail); return; }
-      // „Was wird geteilt?“: der Dienst öffnet die Willkommensseite (von der Seite aus nicht erreichbar).
-      if (button?.dataset.explain) { send({ type: MESSAGES.OPEN_WELCOME }); return; }
+      if (button?.dataset.share) {
+        send({ type: MESSAGES.OPEN_WELCOME });
+        return;
+      }
+      if (button?.dataset.explain) { send({ type: MESSAGES.OPEN_WELCOME, details: true }); return; }
       if (button?.dataset.compare) {
         const item = hits().find((i) => i.id === button.dataset.compare);
         if (item) compareItem(item).catch(ctx.fail);
@@ -458,7 +462,7 @@
       if (!sharing()) {
         // Steht die Frage schon, bleibt sie stehen: Neuzeichnen (Feed) nähme Fokus und Klick weg.
         if (drawer.querySelector('.ask')) return;
-        drawer.innerHTML = `<div class="body"><div class="ask"><p>Die Suche braucht Teilen: Angebote, die du ansiehst, und dein Suchbegriff gehen an Zack billiger. <button type="button" class="why" data-explain="1">Was wird geteilt?</button></p><button type="button" class="on" data-share="1">Teilen einschalten</button></div></div>`;
+        drawer.innerHTML = `<div class="body"><div class="ask"><p>${html('bundleConsent')} <button type="button" class="why" data-explain="1">${html('sharingExplain')}</button></p><button type="button" class="on" data-share="1">${html('sharingEnable')}</button></div></div>`;
         return;
       }
       const scroll = drawer.querySelector('.body')?.scrollTop || 0;
@@ -467,18 +471,18 @@
       const compare = Boolean(MESSAGES.OPEN_COMPARE) && ctx.setting('productButton') !== false;
       const asking = hasQuery() && waiting > 0;
       const firstWeak = list.findIndex((item) => item.weak);
-      const rows = list.map((item, i) => `${i === firstWeak && i > 0 ? '<li class="sep">Weniger passend</li>' : ''}<li>
+      const rows = list.map((item, i) => `${i === firstWeak && i > 0 ? `<li class="sep">${html('bundleLessRelevant')}</li>` : ''}<li>
           <a class="main" href="${esc(item.url)}" target="_blank" rel="noopener" data-item="${esc(item.id)}">
             ${item.image ? `<img src="${esc(item.image)}" alt="" loading="lazy">` : '<span class="noimg"></span>'}
             <span><span class="price">${esc(money(item))}</span>
             <span class="title" title="${esc(item.title)}">${esc(item.title)}</span></span></a>
-          ${compare ? `<button type="button" class="compare" data-compare="${esc(item.id)}">Billiger finden</button>` : ''}</li>`).join('');
+          ${compare ? `<button type="button" class="compare" data-compare="${esc(item.id)}">${html('bundleFindCheaper')}</button>` : ''}</li>`).join('');
       // Ohne Treffer ehrlich sagen, worin gesucht wurde: nur in dem, was geladen ist.
       const known = pageItems.length + feedItems.length;
-      const status = asking ? 'Sucht …'
-        : feedLoading ? 'Noch nichts gefunden, lädt weitere Kombi-Knaller …'
-          : known ? 'Keine Treffer unter den geladenen Kombi-Knallern' : 'Noch keine Kombi-Knaller gelesen';
-      const empty = rows ? '' : `<p class="empty" aria-live="polite">${status}</p>`;
+      const status = asking ? t('bundleSearching')
+        : feedLoading ? t('bundleLoading')
+          : known ? t('bundleNoMatch') : t('bundleNoDeals');
+      const empty = rows ? '' : `<p class="empty" aria-live="polite">${esc(status)}</p>`;
       drawer.innerHTML = `${asking ? '<div class="progress"></div>' : ''}
         <div class="body">${rows ? `<ul>${rows}</ul>` : empty}</div>`;
       const body = drawer.querySelector('.body');
@@ -542,8 +546,8 @@
     drawer.addEventListener('click', onClick);
     // Teilen umgeschaltet (Leiste, Popup, Panel): Frage oder Treffer neu zeichnen, an: gleich suchen.
     const onShare = ctx.guard((changes, area) => {
-      if (area !== 'local' || !('sharing' in changes)) return;
-      shareNow = changes.sharing.newValue === true;
+      if (area !== 'local' || !('saveOffers' in changes)) return;
+      shareNow = changes.saveOffers.newValue === true;
       // Widerruf: Treffer und Abfragestand der gemeinsamen Datenbank verwerfen.
       if (!sharing()) { remembered = []; asked = new Set(); stopCurrencyWait(); }
       if (!open) return;

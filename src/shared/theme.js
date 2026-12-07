@@ -83,12 +83,14 @@
   // Wartesprüche je Abschnitt der Suche (Namen wie die Phasen des RunView,
   // dazu start = Artikel wird von der Seite gelesen). Solange ein Abschnitt
   // läuft, wechselt der Spruch alle WAIT_MS.
+  const { message: t } = root.NOCHBILLIGER_I18N || require('./i18n.js');
+  const waitLines = (key, count) => Object.freeze(Array.from({ length: count }, (_, i) => t(key + (i + 1))));
   const WAIT = Object.freeze({
-    start: Object.freeze(['Artikel wird beschnuppert …', 'Der Steckbrief wird aufgenommen …', 'Titel, Bild und Preis werden eingesackt …', 'Wir nehmen einmal Maß am Artikel …']),
-    understanding: Object.freeze(['Was ist das überhaupt? Die KI grübelt …', 'Der Buchstabensalat wird entziffert …', 'Wir geben dem Dingsbums einen Namen …', 'Die grauen Zellen werden angeworfen …', 'Wir übersetzen den Titel in Suchsprache …', 'Suchbegriffe werden ausgetüftelt …', 'Suchwörter werden aus dem Hut gezaubert …']),
-    collecting: Object.freeze(['Händler werden abgeklappert …', 'Wir werfen das große Schleppnetz aus …', 'Wir klopfen bei der Konkurrenz an …', 'Gleiches Teil, kleinerer Preis? Mal sehen …', 'Wir schicken die Suchhunde los …', 'Wir gehen mal kurz fremdsuchen …', 'Regale werden bis ganz hinten abgesucht …', 'Wir halten Ausschau nach Zwillingen …', 'Wir wühlen uns durch AliExpress …']),
-    judging: Object.freeze(['Wir spielen kurz Türsteher …', 'Äpfel werden von Birnen getrennt …', 'Der Beifang wird wieder freigelassen …', 'Halbe Portionen werden aussortiert …', 'Zubehör wird höflich rausgeworfen …', 'Mogelpackungen fliegen raus …', 'Mit fast gleich geben wir uns nicht ab …', 'Wir lassen nur echte Zwillinge rein …']),
-    reading: Object.freeze(['Wir holen kurz die Lesebrille raus …', 'Wir nehmen die Favoriten ins Einzelverhör …', 'Varianten werden abgeglichen …', 'Das Kleingedruckte wird gelesen …', 'Wir machen die Rechnung mit dem Versand …', 'Versand wird mitgerechnet, wir sind ja nicht naiv …', 'Wir rechnen, was unterm Strich steht …', 'Letzter Blick aufs Preisschild …']),
+    start: waitLines('waitStart', 4),
+    understanding: waitLines('waitUnderstanding', 7),
+    collecting: waitLines('waitCollecting', 9),
+    judging: waitLines('waitJudging', 8),
+    reading: waitLines('waitReading', 8),
   });
   const WAIT_MS = 2600;
 

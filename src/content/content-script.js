@@ -16,7 +16,7 @@
 
 (function () {
   const { register } = globalThis.NOCHBILLIGER_FEATURE;
-  const { MESSAGES } = globalThis.NOCHBILLIGER_SHARED;
+  const { submittedSearchTerm, MESSAGES } = globalThis.NOCHBILLIGER_SHARED;
   const MARK = 'data-nochbilliger-hidden';
   // Text, der nur aus Ziffern und Trennzeichen besteht (Uhr eines Angebots,
   // Restmenge): tickt jede Sekunde und macht keine Karte zum Kombi-Knaller.
@@ -185,6 +185,9 @@
       // Länderwechsel oder fehlendes Land geben sie wieder frei.
       let embeddedFor = null;
       let lastHref = location.href;
+      const navigation = globalThis.performance?.getEntriesByType('navigation')[0];
+      const resultPage = navigation?.name?.split('#')[0];
+      const navigationStartedAt = globalThis.performance?.timeOrigin;
 
       /** Alles, was der Dienst von einem Angebot weitergibt; ändert sich etwas davon, wird neu gemeldet. */
       const offerStand = (offer) => {
@@ -211,16 +214,19 @@
         const offers = readOfferCards(document, href);
         collectBundleCards(offers);
         // Ohne „Teilen“ geht nichts an den Dienst; er hielte es ohnehin nicht fest.
-        if (ctx.setting('sharing') !== true) return;
+        if (ctx.setting('saveOffers') !== true) return;
+        const consentAt = ctx.setting('saveOffersSince');
+        const term = consentAt > 0 && navigationStartedAt >= consentAt && resultPage === href.split('#')[0]
+          && !globalThis.NOCHBILLIGER_READ.hasVisibleChallenge(document) ? submittedSearchTerm(href) : null;
         // Auf der Produktseite auch den Artikel selbst (Preis der gewählten Variante).
         const own = /\/item\/\d+/.test(location.pathname) && productOffer(readProductPage(document, location.href), location.origin);
         if (own) offers.push(own);
-        const embeddedKey = `${href}|${shipTo}`;
-        if (shipTo && embeddedFor !== embeddedKey) {
-          const embedded = await readEmbeddedSearch(document, location.origin).catch(() => []);
+        const embeddedKey = JSON.stringify([href, shipTo, consentAt]);
+        const readEmbedded = (shipTo || term) && embeddedFor !== embeddedKey;
+        if (readEmbedded && document.readyState !== 'loading') {
+          const embedded = await readEmbeddedSearch(document, location.origin, { resultsOnly: Boolean(term) }).catch(() => []);
           if (!unchanged()) return;
-          embeddedFor = embeddedKey;
-          offers.push(...embedded);
+          offers.push(...embedded.map((offer) => term ? { ...offer, searchResult: true } : offer));
         }
         for (const offer of offers) {
           if (!offer.bundle && offer.kind) knownKinds.set(String(offer.id), offer.kind);
@@ -234,7 +240,8 @@
         const inBatch = new Set();
         for (const offer of offers) {
           if (!offer.bundle && !shipTo) continue;
-          const key = offer.bundle ? `${offer.id}:b` : `${offer.id}:n:${shipTo}`;
+          const offerKey = offer.bundle ? `${offer.id}:b` : `${offer.id}:n:${shipTo}`;
+          const key = offer.searchResult ? JSON.stringify([offerKey, term]) : offerKey;
           const stand = offerStand(offer);
           const known = recorded.get(key);
           if (known && known.stand === stand && now - known.sentAt < RESEND_MS) continue;
@@ -245,10 +252,14 @@
           sent.push([key, stand]);
         }
         if (!fresh.length || !unchanged()) return;
+        if (term && (ctx.setting('saveOffersSince') !== consentAt || globalThis.NOCHBILLIGER_READ.hasVisibleChallenge(document))) return;
         // Erst nach bestätigter Annahme als gemeldet vermerken; bei Fehler oder
         // Ablehnung bleibt der alte Stand, der nächste Durchlauf versucht es erneut.
-        const answer = await chrome.runtime.sendMessage({ type: MESSAGES.STORE_OFFERS, offers: fresh, shipTo }).catch(() => null);
-        if (!answer?.ok) return;
+        const search = fresh.some((offer) => offer.searchResult) ? { term, navigationStartedAt } : null;
+        const answer = await chrome.runtime.sendMessage({ type: MESSAGES.STORE_OFFERS, offers: fresh, shipTo,
+          ...(search ? { search } : {}) }).catch(() => null);
+        if (!answer?.ok || !unchanged()) return;
+        if (readEmbedded && document.readyState !== 'loading') embeddedFor = embeddedKey;
         for (const [key, stand] of sent) recorded.set(key, { stand, sentAt: now });
       }
 
@@ -261,7 +272,7 @@
       });
       // Teilen eingeschaltet (Popup, Panel, Willkommensseite): die offene Seite gleich lesen,
       // nicht erst beim nächsten Umbau.
-      const onShare = (changes, area) => { if (area === 'local' && changes.sharing?.newValue === true) schedule(); };
+      const onShare = (changes, area) => { if (area === 'local' && changes.saveOffers?.newValue === true) schedule(); };
       chrome.storage.onChanged.addListener(onShare);
       ctx.signal.addEventListener('abort', () => { clearTimeout(timer); chrome.storage.onChanged.removeListener?.(onShare); });
       ctx.watch({
@@ -274,6 +285,7 @@
           } else if (relevant(batch)) schedule();
         },
       });
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', schedule, { once: true, signal: ctx.signal });
       schedule();
     },
     stop() { /* Timer endet mit dem Abbruchsignal; gemeldete Stände gelten weiter. */ },

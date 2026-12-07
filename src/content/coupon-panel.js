@@ -22,6 +22,7 @@
   let coupons, THEME, ctx;
   // Eigene Oberfläche (page-watch.js, OWN_UI): Pop-up-Blocker, AliExpress aufräumen
   // und Ausblenden lassen das Kästchen in Ruhe, Änderungen darin zählen nicht.
+  const { language, locale, message: t, html } = globalThis.NOCHBILLIGER_I18N;
   const HOST_ID = 'nochbilliger-coupon-codes';
   const MAX_SECTIONS = 12; // Abschnitte der Code-Seite (zuletzt 6)
   const SECTION_GAP_MS = 400;
@@ -150,7 +151,7 @@
     if (!m) return fallback;
     const fraction = Number.isInteger(m.value) ? 0 : 2;
     try {
-      return new Intl.NumberFormat('de-DE', { style: 'currency', currency: m.currency, minimumFractionDigits: fraction, maximumFractionDigits: fraction }).format(m.value);
+      return new Intl.NumberFormat(locale, { style: 'currency', currency: m.currency, minimumFractionDigits: fraction, maximumFractionDigits: fraction }).format(m.value);
     } catch {
       return fallback || `${m.value} ${m.currency}`;
     }
@@ -200,8 +201,9 @@
     const host = document.createElement('div');
     host.id = HOST_ID;
     host.setAttribute('data-zack-billiger', 'coupon-codes');
+    host.setAttribute('lang', language);
     const shadow = host.attachShadow({ mode: 'open' });
-    shadow.innerHTML = `<style>${css()}</style><div class="wrap" role="region" aria-label="Gutschein-Codes"></div><p class="sr" aria-live="polite"></p>`;
+    shadow.innerHTML = `<style>${css()}</style><div class="wrap" role="region" aria-label="${html('couponCodes')}"></div><p class="sr" aria-live="polite"></p>`;
     document.body.appendChild(host);
     ui = { host, wrap: shadow.querySelector('.wrap'), live: shadow.querySelector('.sr') };
     ui.wrap.addEventListener('click', onClick);
@@ -216,10 +218,10 @@
   // Ein Klick auf die ganze Fläche kopiert; die Rückmeldung steht kurz im Feld rechts.
   async function copy(button, code) {
     const act = button.querySelector('.act') || button;
-    let done = 'Kopiert';
+    let done = t('couponCopied');
     try {
       await navigator.clipboard.writeText(code);
-      if (ui) ui.live.textContent = `${code} kopiert`;
+      if (ui) ui.live.textContent = t('couponCodeCopied', { code });
     } catch {
       // Ohne Zugriff auf die Zwischenablage: Code markieren, Strg+C genügt.
       if (!ui) return;
@@ -228,11 +230,11 @@
       const selection = ui.host.shadowRoot.getSelection?.() || window.getSelection();
       selection.removeAllRanges();
       selection.addRange(range);
-      done = 'Markiert';
+      done = t('couponSelected');
     }
     act.textContent = done;
     button.classList.add('copied');
-    setTimeout(() => { act.textContent = 'Kopieren'; button.classList.remove('copied'); }, 1600);
+    setTimeout(() => { act.textContent = t('couponCopy'); button.classList.remove('copied'); }, 1600);
   }
 
   function onClick(event) {
@@ -260,10 +262,10 @@
     const { codes, best, comparable } = coupons.pickCodes(group, total);
     if (!codes.length) { unmount(); return; }
     const { wrap } = mount();
-    const amount = (c) => esc(money(c.discount, c.discountText));
+    const amount = (c) => money(c.discount, c.discountText);
     if (!s.open) {
-      wrap.innerHTML = `<button type="button" class="toggle zpill" data-open="1" aria-label="Gutschein-Codes öffnen">${THEME.CHIP}${best
-        ? `<span>${amount(best)} sparen</span><code class="zbadge">${esc(best.code)}</code>` : '<span>Gutscheine</span>'}</button>`;
+      wrap.innerHTML = `<button type="button" class="toggle zpill" data-open="1" aria-label="${html('couponOpen')}">${THEME.CHIP}${best
+        ? `<span>${html('couponSave', { amount: amount(best) })}</span><code class="zbadge">${esc(best.code)}</code>` : `<span>${html('coupons')}</span>`}</button>`;
       return;
     }
     // Nur der eine Code, der jetzt gilt: der beste erreichte. Darunter klein, wie viel bis zum
@@ -271,15 +273,15 @@
     // 0 € oder unbekannt, nennt die Zeile den kleinsten Rabatt und seinen Mindestwert.
     const higher = comparable && total.value > 0
       ? codes.find((c) => c.reachable === false && c.missing > 0 && (!best || (c.discount?.value ?? 0) > (best.discount?.value ?? 0))) : null;
-    const next = higher ? `<p class="next${best ? '' : ' lead'}">Noch ${esc(money({ value: higher.missing, currency: total.currency }))} bis ${amount(higher)} Rabatt</p>`
-      : best ? '' : `<p class="next lead">${amount(codes[0])} Rabatt ab ${esc(money(codes[0].minimum, codes[0].minimumText))}</p>`;
-    const hero = best ? `<button type="button" class="hero" data-code="${esc(best.code)}" aria-label="${esc(best.code)} kopieren">`
-      + `<span class="what"><span class="save">${amount(best)} sparen</span><code class="code">${esc(best.code)}</code></span><span class="act">Kopieren</span></button>` : '';
+    const next = higher ? `<p class="next${best ? '' : ' lead'}">${html('couponHigher', { missing: money({ value: higher.missing, currency: total.currency }), amount: amount(higher) })}</p>`
+      : best ? '' : `<p class="next lead">${html('couponMinimum', { discount: amount(codes[0]), minimum: money(codes[0].minimum, codes[0].minimumText) })}</p>`;
+    const hero = best ? `<button type="button" class="hero" data-code="${esc(best.code)}" aria-label="${html('couponCopyCode', { code: best.code })}">`
+      + `<span class="what"><span class="save">${html('couponSave', { amount: amount(best) })}</span><code class="code">${esc(best.code)}</code></span><span class="act">${html('couponCopy')}</span></button>` : '';
     wrap.innerHTML = `<div class="card zcard">
-      <div class="zhead">${THEME.LOGO}<h2>Gutscheine</h2>
-        <button type="button" class="close zclose" data-open="0" aria-label="Gutschein-Codes einklappen">${THEME.CLOSE_ICON}</button></div>
+      <div class="zhead">${THEME.LOGO}<h2>${html('coupons')}</h2>
+        <button type="button" class="close zclose" data-open="0" aria-label="${html('couponCollapse')}">${THEME.CLOSE_ICON}</button></div>
       <div class="body">${hero}${next}
-        <p class="foot"><a href="${esc(codePage())}" target="_blank" rel="noopener">Code-Seite öffnen</a></p>
+        <p class="foot"><a href="${esc(codePage())}" target="_blank" rel="noopener">${html('couponPage')}</a></p>
       </div></div>`;
   }
 

@@ -11,13 +11,13 @@
 // folgen sofort über chrome.storage; nur ein Tab ohne laufendes Skript wird
 // neu geladen. Hauptschalter (SETTINGS.active) aus: nichts mitlesen, nichts teilen,
 // keine Diagnose und kein Abruf der Konfiguration beim Suchdienst.
-// Zustimmung ist der Schalter „Teilen“ (SETTINGS.sharing, nach der Installation aus; die
-// Willkommensseite src/welcome/ fragt einmal). Ohne sie geht nichts, was von besuchten Seiten
+// Die Erlaubnis zum Speichern ist nach der Installation aus (SETTINGS.saveOffers); die
+// Willkommensseite src/welcome/ fragt danach. Ohne Erlaubnis geht nichts, was von besuchten Seiten
 // stammt, an unsere Dienste: kein Preisvergleich, kein Teilen, keine Diagnose, keine Zählungen
 // und Alarme. Nur die Konfiguration (/config, ohne Nutzerdaten) wird weiter abgeholt.
 
 if (typeof importScripts === 'function' && !globalThis.NOCHBILLIGER_SHARED) {
-  importScripts('../shared/messages.js');
+  importScripts('../shared/messages.js', '../shared/i18n.js');
   // Ruheseiten (Warenkorb, Kasse, Konto …): dieselbe Liste wie im Seitenskript.
   try {
     importScripts('../content/popup-detect.js');
@@ -53,7 +53,7 @@ if (typeof importScripts === 'function' && !globalThis.NOCHBILLIGER_SHARED) {
   }
 }
 
-const { MESSAGES, STORAGE_KEY, SETTINGS, SEARCH_SERVICE_URL, DIAGNOSE, SIGNALS } = globalThis.NOCHBILLIGER_SHARED;
+const { MESSAGES, STORAGE_KEY, SETTINGS, SEARCH_SERVICE_URL, DIAGNOSE, SIGNALS, hasSharingPermission, sharingPermissions, submittedSearchTerm } = globalThis.NOCHBILLIGER_SHARED;
 const ALIEXPRESS_URL = /^https:\/\/([a-z0-9-]+\.)*aliexpress\.com\//i;
 // Abrufe bei AliExpress (Abstand, Budget, Sperrzustand, gemerkte Suchen) gibt
 // allein der Abrufplaner frei: fetch-planner.js, docs/browsersuche-vertrag.md.
@@ -149,9 +149,9 @@ async function isActive() {
  * an unsere Dienste schickt (Preisvergleich, Diagnose, Zählungen, Teilen).
  */
 async function hasConsent() {
-  const s = await chrome.storage.local.get({ active: SETTINGS.active, sharing: SETTINGS.sharing });
+  const s = await chrome.storage.local.get({ active: SETTINGS.active, saveOffers: SETTINGS.saveOffers });
   mainActive = s.active !== false;
-  consentOn = mainActive && s.sharing === true;
+  consentOn = mainActive && s.saveOffers === true && (await hasSharingPermission());
   return consentOn;
 }
 
@@ -166,15 +166,16 @@ function revokeConsent() {
 
 /** Symbol und Tooltip an die Einstellungen anpassen. */
 async function showState(settings) {
+  const { message: t } = globalThis.NOCHBILLIGER_I18N || require('../shared/i18n.js');
   const { active, enabled } = settings;
   const on = active !== false;
   await chrome.action.setIcon({ path: iconSet(on && enabled ? 'on' : 'off') });
   await chrome.action.setTitle({
     title: (on ? [
-      'Zack billiger',
-      enabled ? 'Kombi-Knaller werden ausgeblendet' : 'Kombi-Knaller werden angezeigt',
-      settings.sharing ? 'Teilen: an' : 'Teilen: aus',
-    ] : ['Zack billiger', 'Ausgeschaltet']).join('\n'),
+      t('brand'),
+      enabled ? t('actionBundleOff') : t('actionBundleOn'),
+      settings.saveOffers ? t('actionSharingOn') : t('actionSharingOff'),
+    ] : [t('brand'), t('actionOff')]).join('\n'),
   });
   if (!on || !enabled) await chrome.action.setBadgeText({ text: '' });
 }
@@ -193,11 +194,11 @@ async function hasContentScript(tabId) {
 async function onSettingsChanged(changes) {
   // Teilen aus (Widerruf): Vergleich und Diagnose sofort stoppen, Wartendes im Postausgang
   // geht nicht mehr hinaus.
-  if ('sharing' in changes && changes.sharing.newValue !== true) {
+  if ('saveOffers' in changes && changes.saveOffers.newValue !== true) {
     revokeConsent();
     await Promise.allSettled([v2().share?.clear(), configRemote?.clearSignals?.()]);
   }
-  if ('sharing' in changes && changes.sharing.newValue === true) hasConsent().catch(console.error);
+  if ('saveOffers' in changes && changes.saveOffers.newValue === true) hasConsent().catch(console.error);
   // Hauptschalter wieder an: Wartendes senden und die Konfiguration wieder abholen
   // (aus ruht beides nur, gelöscht wird nichts).
   if ('active' in changes) {
@@ -259,14 +260,18 @@ function v2() {
   }
   const readAlong = async () => { const s = await readSettings(); return s.active !== false && s.recording === true; };
   // Teilen nur zusammen mit Mitlesen und Hauptschalter — Senden und Lesen.
-  const sharing = async () => { const s = await readSettings(); return s.active !== false && s.sharing === true && s.recording === true; };
+  const sharingEnabled = (s) => s.saveOffers === true && s.recording === true && hasSharingPermission();
+  const sharing = async (consentAt) => {
+    const s = await readSettings();
+    return s.active !== false && (consentAt === undefined || s.saveOffersSince === consentAt) && sharingEnabled(s);
+  };
   // Teilen: Postausgang senden, gemeinsame Datenbank lesen — nur mit dem Schalter. Der
   // Hauptschalter pausiert nur (paused): Wartendes bleibt, bis er wieder an ist.
   const share = store && shareV2 ? shareV2.createShareHandlers({
     store,
     fetchImpl: (...args) => fetch(...args),
     serviceUrl: SEARCH_SERVICE_URL,
-    sharing: async () => { const s = await readSettings(); return s.sharing === true && s.recording === true; },
+    sharing: async () => sharingEnabled(await readSettings()),
     paused: async () => !(await isActive()),
     params: searchParamsOverride,
   }) : null;
@@ -275,6 +280,7 @@ function v2() {
     fetchImpl: (...args) => fetch(...args),
     serviceUrl: SEARCH_SERVICE_URL,
     allowed: hasConsent,
+    retryOnRateLimit: Boolean(sharingPermissions()),
   }) : null;
   v2Parts = {
     store,
@@ -572,14 +578,23 @@ async function anyQuiet(urls) {
 
 const WELCOME_PAGE = 'src/welcome/welcome.html';
 
-/** Willkommensseite öffnen (nach der Installation, „Was wird geteilt?“ im Panel). */
-async function openWelcome(opener = null) {
+/** Willkommensseite nach der Installation oder aus dem Seitenkontext öffnen. */
+async function openWelcome(opener = null, details = false) {
   return chrome.tabs.create({
-    url: chrome.runtime.getURL(WELCOME_PAGE),
+    url: chrome.runtime.getURL(WELCOME_PAGE) + (details ? '#details' : ''),
     ...(Number.isInteger(opener?.id) ? { openerTabId: opener.id } : {}),
     ...(Number.isInteger(opener?.index) ? { index: opener.index + 1 } : {}),
     ...(Number.isInteger(opener?.windowId) ? { windowId: opener.windowId } : {}),
   });
+}
+
+async function welcomeAfterInstall(reason) {
+  if (reason === 'install') return openWelcome();
+  const { sharing, saveOffers } = await chrome.storage.local.get({ sharing: null, saveOffers: false });
+  if (sharing === null) return;
+  if (!saveOffers) await v2().share?.clear();
+  await chrome.storage.local.remove('sharing');
+  if (sharing === true && !saveOffers) await openWelcome();
 }
 
 /** Nachrichten aus Seitenkontext und Popup beantworten. */
@@ -601,15 +616,26 @@ async function handleMessage(message, sender) {
       const { store, fromPageOffer, fromPageCandidate, sharing, onOutbox } = v2();
       if (!store || !fromPageOffer) return { ok: false, error: 'Speicher nicht verfügbar' };
       store.setParams?.(await searchParamsOverride());
-      const bundles = offers.map(fromPageOffer).filter(Boolean);
-      const normal = offers.map(fromPageCandidate).filter(Boolean);
+      // Nur ein tatsächlich geladenes Suchdokument nach der Zustimmung kann Treffer zuordnen.
+      const search = message.search;
+      const term = search && fromOwnTab(sender) && sender.frameId === 0 && settings.saveOffersSince > 0
+        && Number.isFinite(search.navigationStartedAt) && search.navigationStartedAt >= settings.saveOffersSince
+        && search.navigationStartedAt <= Date.now() ? submittedSearchTerm(sender.url) : null;
+      const searchTerm = term && term === search.term && term === submittedSearchTerm(sender.tab?.url) ? term : null;
       // Angebote gehören in den gemeinsamen Katalog, nicht in einen Gerätebestand.
       // Normale Angebote nur mit Lieferland der Seite: ihr Preis gilt nur dort.
       const shipTo = /^[A-Z]{2}$/.test(String(message.shipTo || '')) ? message.shipTo : null;
-      if ((bundles.length || normal.length) && (await sharing()) === true) {
-        const entries = [...bundles.map((record) => ({ type: 'bundle', record })),
-          ...(shipTo ? normal.map((candidate) => ({ type: 'offer', candidate, shipTo })) : [])];
-        const queued = await store.putOutbox(entries, { share: true }).catch((err) => { console.error(err); return 0; });
+      const allowed = () => sharing(settings.saveOffersSince);
+      if (offers.length && (await allowed()) === true) {
+        const entries = [];
+        for (const offer of offers) {
+          const termForOffer = offer?.searchResult === true ? searchTerm : null;
+          const record = fromPageOffer(offer);
+          const candidate = !record && shipTo ? fromPageCandidate(offer) : null;
+          if (record) entries.push({ type: 'bundle', record, searchTerm: termForOffer });
+          if (candidate) entries.push({ type: 'offer', candidate, shipTo, searchTerm: termForOffer });
+        }
+        const queued = await store.putOutbox(entries, { share: true, allowed }).catch(() => 0);
         if (queued) onOutbox();
       }
       maintainV2().catch(console.error);
@@ -653,7 +679,7 @@ async function handleMessage(message, sender) {
     case MESSAGES.OPEN_WELCOME:
       // Erklärung zum Teilen aus dem Panel: Willkommensseite im Tab rechts daneben.
       if (!fromOwnTab(sender)) return { ok: false, error: 'Meldung ohne Tab' };
-      await openWelcome(sender.tab);
+      await openWelcome(sender.tab, message.details === true);
       return { ok: true };
     // Internes Dashboard: Meldungen eines Testlaufs der verbundenen Produktseite an den Port.
     case MESSAGES.DASH_EVENT:
@@ -669,14 +695,17 @@ async function handleMessage(message, sender) {
  * früheren Pop-up-Schalter erst übernehmen, dann löschen.
  */
 async function cleanupOldData() {
-  const old = await chrome.storage.local.get({ blockPopups: null, cleanMode: null, popupBlocker: null, productButton: null, priceTotal: null, recording: null, couponCodes: null, sharing: null });
+  const old = await chrome.storage.local.get({ blockPopups: null, cleanMode: null, popupBlocker: null, productButton: null, priceTotal: null, recording: null, couponCodes: null, saveOffers: null });
   // Schalter, die es im Popup nicht mehr gibt: Lesen im offenen Tab und Gutschein-Codes sind
   // immer an. Wer sie aus hatte, käme sonst nie mehr zurück. Wer Mitlesen aus und Teilen an hatte,
   // hat dem laufenden Senden gesehener Angebote nicht zugestimmt: Teilen geht im selben Schritt
   // aus, Panel und Kombi-Leiste fragen neu. (Die Warenkorb-Auswahl hat einen neuen Schlüssel,
   // cartAutoSelect; der alte steht bei OLD_STORAGE_KEYS.)
   const fixed = {};
-  if (old.recording === false) { fixed.recording = true; if (old.sharing === true) fixed.sharing = false; }
+  if (old.recording === false) {
+    fixed.recording = true;
+    if (old.saveOffers === true) Object.assign(fixed, { saveOffers: false, saveOffersSince: null });
+  }
   if (old.couponCodes === false) fixed.couponCodes = true;
   if (Object.keys(fixed).length) await chrome.storage.local.set(fixed);
   // Pop-ups haben einen eigenen Schalter: Wer „AliExpress aufräumen“ oder den früheren
@@ -708,6 +737,7 @@ function createConfigRemote() {
     // Flottenmeldungen (/signal) sind im ausgelieferten Stand aus (SIGNALS: false) und sonst an Zustimmung gebunden.
     return remoteApi.createFetchRemote({
       chrome, contracts, fetch: (...args) => fetch(...args), serviceUrl: SEARCH_SERVICE_URL,
+      version: sharingPermissions() ? '' : undefined,
       allowed: isActive, reportAllowed: async () => signalsOn && (await hasConsent()),
     });
   } catch (err) {
@@ -725,16 +755,14 @@ if (typeof chrome !== 'undefined' && chrome.runtime?.onMessage) {
   };
   chrome.runtime.onStartup.addListener(restore);
   chrome.runtime.onInstalled.addListener(restore);
-  // Erste Installation: einmal die Willkommensseite, sie holt die Entscheidung zum Teilen ein.
-  // Nicht bei Updates.
   chrome.runtime.onInstalled.addListener(({ reason }) => {
-    if (reason === 'install') openWelcome().catch(console.error);
+    if (reason === 'install' || reason === 'update') welcomeAfterInstall(reason).catch(console.error);
   });
   // Reste früherer Fassungen: bei jedem Wecken (Browserstart, Update, Ereignis), nicht nur beim Update.
   cleanupOldData().catch(console.error);
   // Änderungen aus dem Popup sofort am Symbol zeigen.
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && ['active', 'enabled', 'recording', 'sharing'].some((key) => key in changes)) onSettingsChanged(changes).catch(console.error);
+    if (area === 'local' && ['active', 'enabled', 'recording', 'saveOffers'].some((key) => key in changes)) onSettingsChanged(changes).catch(console.error);
   });
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     handleMessage(message, sender)
@@ -742,6 +770,19 @@ if (typeof chrome !== 'undefined' && chrome.runtime?.onMessage) {
       .catch((err) => sendResponse({ ok: false, error: String(err?.message || err) }));
     return true; // Antwort kommt asynchron.
   });
+  if (sharingPermissions()) {
+    // Entzug in about:addons greift auch bei einem schlafenden Event-Hintergrund.
+    const syncSharing = async () => {
+      if ((await readSettings()).saveOffers && !(await hasSharingPermission())) {
+        revokeConsent();
+        await chrome.storage.local.set({ saveOffers: false, saveOffersSince: null });
+      }
+    };
+    (globalThis.browser ?? chrome).permissions.onRemoved.addListener(({ data_collection }) => {
+      if (data_collection?.length) syncSharing().catch(console.error);
+    });
+    syncSharing().catch(console.error);
+  }
   hasConsent().catch(console.error); // Startwert für die Diagnose
   // Konfiguration: Wecker synchron anmelden, dann den nächsten Abruf planen.
   configRemote = createConfigRemote();
@@ -753,13 +794,14 @@ if (typeof chrome !== 'undefined' && chrome.runtime?.onMessage) {
   }
   // Abrufplaner: Listener (Ports, Tabs, Alarme) synchron anmelden, dann boot.
   if (configRemote) {
-    globalThis.NOCHBILLIGER_FETCH_PLANNER?.startFetchPlanner({ diagnose: () => diagnoseOn, diagLog: (ev, data) => diag('fetch', ev, data), remote: configRemote });
+    globalThis.NOCHBILLIGER_FETCH_PLANNER?.startFetchPlanner({ diagnose: () => diagnoseOn, diagLog: (ev, data) => diag('fetch', ev, data),
+      keepDiag: !sharingPermissions(), remote: configRemote });
   }
 }
 
 if (typeof module === 'object' && module.exports) {
   module.exports = {
-    onSettingsChanged, handleMessage, readEnabled, readSettings, iconSet, cleanupOldData, openCompare, takeCompare, openBundleSearch, takeBundleSearch, hasConsent, createConfigRemote,
+    onSettingsChanged, handleMessage, welcomeAfterInstall, readEnabled, readSettings, iconSet, cleanupOldData, openCompare, takeCompare, openBundleSearch, takeBundleSearch, hasConsent, createConfigRemote,
     // Nur für Tests: Diagnose und Flottenmeldungen schalten.
     _test: {
       diagnose(on) { diagnoseOn = on; },

@@ -24,53 +24,54 @@
 // global ab; Node-Tests holen es per require.
 
 (function (root) {
-  // Alle Klartexte (deutsch). {name} wird ersetzt.
+  const { language, locale, message: t, html, integer, pluralKey } = root.NOCHBILLIGER_I18N || require('../shared/i18n.js');
   const TEXTS = Object.freeze({
-    panelLabel: 'Zack billiger Preisvergleich',
-    button: 'Zack billiger?',
-    buttonTip: 'Preis vergleichen',
-    buttonBusy: 'Zack, zack …',
-    buttonFound: '{n} billiger',
-    buttonNone: 'Schon der beste Preis',
-    close: 'Schließen',
+    panelLabel: t('panelLabel'),
+    button: t('panelButton'),
+    buttonTip: t('panelButtonTip'),
+    buttonBusy: t('panelButtonBusy'),
+    buttonFound: t('panelFoundOther'),
+    buttonFoundOne: t('panelFoundOne'),
+    buttonNone: t('panelButtonNone'),
+    close: t('close'),
     // Bezug, wenn der Vergleich aus „Billiger finden“ einer Kombi-Seite startet.
-    reference: 'Kombi-Knaller {price}',
-    referenceDuty: 'ohne Zoll',
-    lists: Object.freeze({ same: 'Dasselbe Produkt', alternative: 'Ähnliche Produkte' }),
+    reference: t('panelReference'),
+    referenceDuty: t('panelReferenceDuty'),
+    lists: Object.freeze({ same: t('panelSame'), alternative: t('panelAlternative') }),
     // Nach der Suche (ohne Lesefehler) nur Ähnliches gefunden: die erste Reihe bleibt mit diesem Satz stehen, damit
     // Ähnliches nicht wie ein falscher Treffer für dasselbe Produkt aussieht.
-    sameNone: 'Nirgends billiger gefunden.',
-    waiting: 'Gleich wird’s <b>billiger</b>',
+    sameNone: t('panelSameNone'),
+    waiting: html('panelWaiting').replace('{emphasis}', '<b>' + html('panelWaitingEmphasis') + '</b>'),
     // Mitte des Panels nach jeder brauchbaren Antwort ohne Treffer, auch mit Lücke: Nutzer wollen
     // ein Ergebnis, keine Technik. Was wirklich scheitert, kommt als Fehler (failures).
-    none: Object.freeze({ title: 'Du hast schon den besten Preis.', sub: null }),
-    failureTitle: 'Das hat nicht geklappt',
+    none: Object.freeze({ title: t('panelNone'), sub: null }),
+    failureTitle: t('panelFailureTitle'),
     failures: Object.freeze({
-      default: 'Gerade nicht verfügbar – später noch mal versuchen.',
-      budget: 'Tagesbudget erreicht – bitte morgen erneut suchen.',
-      rate_limit: 'Zu viele Vergleiche – bitte kurz warten.',
-      timeout: 'Hat zu lange gedauert – noch mal versuchen.',
-      no_profile: 'Artikeldaten nicht lesbar – Seite neu laden.',
-      no_context: 'Land oder Währung nicht lesbar – Seite neu laden.',
-      own_missing: 'Artikel nicht gefunden – Seite neu laden.',
-      blocked: 'AliExpress verlangt eine Sicherheitsprüfung.',
+      default: t('panelDefault'),
+      budget: t('panelBudget'),
+      rate_limit: t('panelRateLimit'),
+      timeout: t('panelTimeout'),
+      no_profile: t('panelNoProfile'),
+      no_context: t('panelNoContext'),
+      own_missing: t('panelOwnMissing'),
+      blocked: t('panelBlocked'),
     }),
     price: Object.freeze({
-      upTo: 'bis {amount}',
-      per: '/ {unit}',
+      upTo: t('panelUpTo'),
+      per: t('panelPer'),
       // Nur im Tooltip der Kachel (Rechnung zum Nachlesen).
-      shipping: '{amount} Versand',
-      shippingSpan: 'Versand {low} bis {high}',
-      free: 'Versand frei',
+      shipping: t('panelShipping'),
+      shippingSpan: t('panelShippingSpan'),
+      free: t('panelFree'),
     }),
-    units: Object.freeze({ piece: 'Stück', m: 'm', g: 'g', ml: 'ml' }),
-    affiliate: 'Enthält Affiliate-Links',
+    units: Object.freeze({ piece: t('panelPiece'), m: 'm', g: 'g', ml: 'ml' }),
+    affiliate: t('panelAffiliate'),
     // Teilen aus: der Vergleich braucht die Zustimmung (Willkommensseite erklärt mehr).
     consent: Object.freeze({
-      title: 'Preisvergleich braucht Teilen',
-      sub: 'Geteilt werden Angebote, die du ansiehst, dieser Artikel mit den Treffern, die der Vergleich dafür in deinem Browser bei AliExpress abruft, und deine Kombi-Suchen. Nie Konto, Bestellungen oder Warenkorb.',
-      enable: 'Teilen einschalten',
-      explain: 'Was wird geteilt?',
+      title: t('panelConsentTitle'),
+      sub: t('panelConsentSub'),
+      enable: t('sharingEnable'),
+      explain: t('sharingExplain'),
     }),
   });
 
@@ -105,15 +106,15 @@
     if (!isNum(value)) return '';
     if (typeof currency === 'string' && /^[A-Z]{3}$/.test(currency)) {
       try {
-        return new Intl.NumberFormat('de-DE', { style: 'currency', currency, minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
+        return new Intl.NumberFormat(locale, { style: 'currency', currency, minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
       } catch { /* unbekannte Währung: unten ohne Zeichen */ }
     }
-    const number = new Intl.NumberFormat('de-DE', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
+    const number = new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
     return currency ? `${number} ${currency}` : number;
   }
 
-  const integer = (n) => new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 }).format(n);
-  const percent = (n) => `${new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 }).format(n)} %`;
+  const percentFormat = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 });
+  const percent = (n) => percentFormat.format(n / 100);
 
   /** Artikeladresse aus Produkt- und Variantennummer; ohne gültige Produktnummer kein Link. */
   function itemUrl(id, skuId) {
@@ -152,6 +153,7 @@
   function packText(pack, texts) {
     if (!isObject(pack) || !isNum(pack.count)) return '';
     if (pack.count === 1 && pack.unit === 'piece') return '';
+    if (pack.unit === 'piece') return t(pluralKey('panelPackPiece', pack.count), { n: integer(pack.count) });
     return `${integer(pack.count)} ${texts.units[pack.unit] || pack.unit}`;
   }
 
@@ -238,7 +240,8 @@
       stage = { title: texts.failureTitle, sub: failure, run: false };
     } else if (found) {
       state = 'found';
-      label = fill(texts.buttonFound, { n: found });
+      const foundText = found === 1 ? texts.buttonFoundOne || texts.buttonFound : texts.buttonFound;
+      label = fill(foundText, { n: integer(found) });
       badge = bestPct > 0 ? `−${percent(bestPct)}` : '';
     } else if (running) {
       state = 'waiting';
@@ -421,6 +424,7 @@
     };
     setLabel(texts.button);
     const wrap = el('div', { class: 'wrap' }, panel, toggle);
+    wrap.setAttribute('lang', language);
     shadow.append(el('style', { text: css(theme, placement) }), wrap);
     const onKey = (event) => { if (event.key === 'Escape' && !panel.hidden) setOpen(false, true); };
     shadow.addEventListener('keydown', onKey);

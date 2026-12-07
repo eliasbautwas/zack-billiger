@@ -1,0 +1,476 @@
+{
+  "locale": {
+    "message": "en"
+  },
+  "brand": {
+    "message": "Zack billiger"
+  },
+  "extensionDescription": {
+    "message": "Find the same product for less on AliExpress, see prices with shipping, and hide bundle deals, ads and pop-ups."
+  },
+  "extensionAction": {
+    "message": "Zack billiger – Compare prices and tidy up AliExpress"
+  },
+  "privacyUrl": {
+    "message": "https://zack-billiger.com/en/privacy.html"
+  },
+  "termsUrl": {
+    "message": "https://zack-billiger.com/en/terms.html"
+  },
+  "sharing": {
+    "message": "Save offers and search terms"
+  },
+  "sharingExplain": {
+    "message": "What gets saved?"
+  },
+  "sharingEnable": {
+    "message": "Allow saving"
+  },
+  "terms": {
+    "message": "Terms of Use"
+  },
+  "bundleSearch": {
+    "message": "Search bundle deals"
+  },
+  "bundleSearchHere": {
+    "message": "Search bundle deals too"
+  },
+  "couponCodes": {
+    "message": "Coupon codes"
+  },
+  "popupOffTip": {
+    "message": "When off, Zack billiger pauses on AliExpress and stops contacting the search service."
+  },
+  "popupActive": {
+    "message": "Enable Zack billiger"
+  },
+  "popupCleanup": {
+    "message": "Clean up"
+  },
+  "popupBundleHideTip": {
+    "message": "Hide bundle deals on the home page and in search results."
+  },
+  "popupBundleHide": {
+    "message": "Hide bundle deals"
+  },
+  "popupAdsTip": {
+    "message": "Hide ads, countdowns and low-stock prompts."
+  },
+  "popupAds": {
+    "message": "Hide ads and urgency prompts"
+  },
+  "popupBlockTip": {
+    "message": "Hide pop-ups that open on their own. Select “Show” to bring them back."
+  },
+  "popupBlock": {
+    "message": "Hide pop-ups"
+  },
+  "popupSave": {
+    "message": "Save money"
+  },
+  "popupCompareTip": {
+    "message": "Shows “Zack billiger?” on product pages. Zack billiger asks for permission to save data before comparing prices."
+  },
+  "popupCompare": {
+    "message": "Compare prices on product pages"
+  },
+  "popupTotalTip": {
+    "message": "Show the total for the selected quantity, including shipping and any known import fees. Coupons and coins are excluded."
+  },
+  "popupTotal": {
+    "message": "Show price with shipping"
+  },
+  "popupBundleSearchTip": {
+    "message": "Open the AliExpress bundle deals page with a search box."
+  },
+  "popupSharingTip": {
+    "message": "Save offers and search terms with their results to Zack billiger. This permission also enables price comparison and bundle search."
+  },
+  "popupPrivacy": {
+    "message": "Privacy Policy"
+  },
+  "welcomeTitle": {
+    "message": "Can Zack billiger save offers?"
+  },
+  "welcomeLead": {
+    "message": "To compare prices, Zack billiger saves the offers you view on AliExpress and links your search terms to the matching results."
+  },
+  "welcomeOffers": {
+    "message": "Saved details include the variant, price, shipping, delivery country and, for search results, your search term."
+  },
+  "welcomeDisclosure": {
+    "message": "You can turn off saving at any time."
+  },
+  "welcomePrivacy": {
+    "message": "Privacy Policy"
+  },
+  "welcomeAllow": {
+    "message": "Yes, allow"
+  },
+  "welcomeSkip": {
+    "message": "No thanks"
+  },
+  "pausedAds": {
+    "message": "Ads and urgency prompts"
+  },
+  "pausedShipping": {
+    "message": "Price with shipping"
+  },
+  "pausedRead": {
+    "message": "Read offers"
+  },
+  "pausedBundleSearch": {
+    "message": "Search on bundle deals pages"
+  },
+  "pausedBundleFeed": {
+    "message": "Load more bundle deals"
+  },
+  "pausedChallenge": {
+    "message": "Price comparison after a security check"
+  },
+  "popupPaused": {
+    "message": "Temporarily paused: {features}"
+  },
+  "popupSaveError": {
+    "message": "Couldn’t save your setting. Try again."
+  },
+  "popupLoadError": {
+    "message": "Couldn’t load your settings. Reopen this popup."
+  },
+  "welcomeSaveError": {
+    "message": "Couldn’t save your choice. Try again."
+  },
+  "actionBundleOff": {
+    "message": "Bundle deals hidden"
+  },
+  "actionBundleOn": {
+    "message": "Bundle deals shown"
+  },
+  "actionSharingOn": {
+    "message": "Saving: allowed"
+  },
+  "actionSharingOff": {
+    "message": "Saving: off"
+  },
+  "actionOff": {
+    "message": "Turned off"
+  },
+  "panelLabel": {
+    "message": "Zack billiger price comparison"
+  },
+  "panelButton": {
+    "message": "Zack billiger?"
+  },
+  "panelButtonTip": {
+    "message": "Compare prices"
+  },
+  "panelButtonBusy": {
+    "message": "Comparing prices…"
+  },
+  "panelButtonNone": {
+    "message": "Already the best price"
+  },
+  "close": {
+    "message": "Close"
+  },
+  "panelReference": {
+    "message": "Bundle deal {price}"
+  },
+  "panelReferenceDuty": {
+    "message": "excludes import duty"
+  },
+  "panelSame": {
+    "message": "Same product"
+  },
+  "panelAlternative": {
+    "message": "Similar products"
+  },
+  "panelSameNone": {
+    "message": "No cheaper offer found."
+  },
+  "panelNone": {
+    "message": "You already have the best price."
+  },
+  "panelFailureTitle": {
+    "message": "Something went wrong"
+  },
+  "panelDefault": {
+    "message": "Price comparison is unavailable. Try again later."
+  },
+  "panelBudget": {
+    "message": "The daily comparison limit has been reached. Try again tomorrow."
+  },
+  "panelRateLimit": {
+    "message": "Too many comparisons. Wait a moment and try again."
+  },
+  "panelTimeout": {
+    "message": "The comparison timed out. Try again."
+  },
+  "panelNoProfile": {
+    "message": "Product details couldn’t be read. Reload the page."
+  },
+  "panelNoContext": {
+    "message": "The destination country or currency couldn’t be read. Reload the page."
+  },
+  "panelOwnMissing": {
+    "message": "The product couldn’t be found. Reload the page."
+  },
+  "panelBlocked": {
+    "message": "AliExpress requires a security check."
+  },
+  "panelUpTo": {
+    "message": "up to {amount}"
+  },
+  "panelPer": {
+    "message": "per {unit}"
+  },
+  "panelShipping": {
+    "message": "{amount} shipping"
+  },
+  "panelShippingSpan": {
+    "message": "{low} to {high} shipping"
+  },
+  "panelFree": {
+    "message": "Free shipping"
+  },
+  "panelPiece": {
+    "message": "item"
+  },
+  "panelAffiliate": {
+    "message": "Contains affiliate links"
+  },
+  "panelConsentTitle": {
+    "message": "Price comparison needs your permission"
+  },
+  "panelConsentSub": {
+    "message": "Allow Zack billiger to save offers and search terms. For this comparison, Zack billiger also receives details about this item and the results fetched for it."
+  },
+  "panelFoundOne": {
+    "message": "{n} cheaper offer"
+  },
+  "panelFoundOther": {
+    "message": "{n} cheaper offers"
+  },
+  "panelWaiting": {
+    "message": "Let’s find a {emphasis}"
+  },
+  "panelWaitingEmphasis": {
+    "message": "better price"
+  },
+  "panelPackPieceOne": {
+    "message": "{n} item"
+  },
+  "panelPackPieceOther": {
+    "message": "{n} items"
+  },
+  "waitStart1": {
+    "message": "Reading product details…"
+  },
+  "waitStart2": {
+    "message": "Taking a closer look at the product…"
+  },
+  "waitStart3": {
+    "message": "Checking the title, image and price…"
+  },
+  "waitStart4": {
+    "message": "Checking what’s on the page…"
+  },
+  "waitUnderstanding1": {
+    "message": "Figuring out what this product is…"
+  },
+  "waitUnderstanding2": {
+    "message": "Making sense of the product title…"
+  },
+  "waitUnderstanding3": {
+    "message": "Identifying the product…"
+  },
+  "waitUnderstanding4": {
+    "message": "Finding the details that matter…"
+  },
+  "waitUnderstanding5": {
+    "message": "Turning the title into search terms…"
+  },
+  "waitUnderstanding6": {
+    "message": "Choosing useful search terms…"
+  },
+  "waitUnderstanding7": {
+    "message": "Trying different ways to search…"
+  },
+  "waitCollecting1": {
+    "message": "Checking other sellers…"
+  },
+  "waitCollecting2": {
+    "message": "Casting a wide net…"
+  },
+  "waitCollecting3": {
+    "message": "Seeing what other stores offer…"
+  },
+  "waitCollecting4": {
+    "message": "Looking for the same item for less…"
+  },
+  "waitCollecting5": {
+    "message": "Following up on the best leads…"
+  },
+  "waitCollecting6": {
+    "message": "Looking beyond this listing…"
+  },
+  "waitCollecting7": {
+    "message": "Digging through the listings…"
+  },
+  "waitCollecting8": {
+    "message": "Looking for a match…"
+  },
+  "waitCollecting9": {
+    "message": "Searching AliExpress…"
+  },
+  "waitJudging1": {
+    "message": "Checking which offers match…"
+  },
+  "waitJudging2": {
+    "message": "Separating matches from lookalikes…"
+  },
+  "waitJudging3": {
+    "message": "Filtering out irrelevant results…"
+  },
+  "waitJudging4": {
+    "message": "Checking quantities…"
+  },
+  "waitJudging5": {
+    "message": "Removing accessories…"
+  },
+  "waitJudging6": {
+    "message": "Filtering out misleading listings…"
+  },
+  "waitJudging7": {
+    "message": "Checking for exact matches…"
+  },
+  "waitJudging8": {
+    "message": "Keeping the closest matches…"
+  },
+  "waitReading1": {
+    "message": "Taking a closer look at the offers…"
+  },
+  "waitReading2": {
+    "message": "Double-checking the best offers…"
+  },
+  "waitReading3": {
+    "message": "Checking product variants…"
+  },
+  "waitReading4": {
+    "message": "Reading the fine print…"
+  },
+  "waitReading5": {
+    "message": "Adding shipping to the price…"
+  },
+  "waitReading6": {
+    "message": "Checking shipping costs…"
+  },
+  "waitReading7": {
+    "message": "Adding up the total…"
+  },
+  "waitReading8": {
+    "message": "Checking prices one last time…"
+  },
+  "totalHint": {
+    "message": "Excludes coupons, coins and import fees."
+  },
+  "totalFeeHint": {
+    "message": "Includes {price} in import fees (EU customs duty and clearance fee), charged once per product regardless of quantity. Coupons and coins are excluded. Check the exact amount at checkout."
+  },
+  "totalShipping": {
+    "message": "{price} with shipping"
+  },
+  "totalShippingAndDuty": {
+    "message": "{price} with shipping and duty"
+  },
+  "totalDuty": {
+    "message": "{price} with duty"
+  },
+  "popupRestore": {
+    "message": "Show"
+  },
+  "popupRestoreLabel": {
+    "message": "Show hidden pop-ups"
+  },
+  "popupHiddenOne": {
+    "message": "{n} pop-up hidden"
+  },
+  "popupHiddenOther": {
+    "message": "{n} pop-ups hidden"
+  },
+  "popupHiddenTip": {
+    "message": "{status} · Show"
+  },
+  "bridgeSharedTip": {
+    "message": "Open this search in the bundle bar. With permission, it also searches the shared offer database."
+  },
+  "bridgeLocalTip": {
+    "message": "Search for this term in bundle deals."
+  },
+  "bridgeRegion": {
+    "message": "Bundle deal search"
+  },
+  "bridgeHidden": {
+    "message": "({n} hidden)"
+  },
+  "bundleSearchSubmit": {
+    "message": "Search"
+  },
+  "bundleConsent": {
+    "message": "Allow saving to Zack billiger so bundle search can use the shared offer database."
+  },
+  "bundleLessRelevant": {
+    "message": "Less relevant"
+  },
+  "bundleFindCheaper": {
+    "message": "Find a lower price"
+  },
+  "bundleSearching": {
+    "message": "Searching…"
+  },
+  "bundleLoading": {
+    "message": "No matches yet. Loading more bundle deals…"
+  },
+  "bundleNoMatch": {
+    "message": "No matches in the bundle deals loaded so far"
+  },
+  "bundleNoDeals": {
+    "message": "No bundle deals have been read yet"
+  },
+  "couponCopied": {
+    "message": "Copied"
+  },
+  "couponSelected": {
+    "message": "Selected"
+  },
+  "couponCodeCopied": {
+    "message": "Copied {code}"
+  },
+  "couponCopy": {
+    "message": "Copy"
+  },
+  "couponCopyCode": {
+    "message": "Copy {code}"
+  },
+  "couponOpen": {
+    "message": "Open coupon codes"
+  },
+  "couponCollapse": {
+    "message": "Collapse coupon codes"
+  },
+  "couponSave": {
+    "message": "Save {amount}"
+  },
+  "coupons": {
+    "message": "Coupons"
+  },
+  "couponHigher": {
+    "message": "Spend {missing} more to save {amount}"
+  },
+  "couponMinimum": {
+    "message": "Save {discount} on orders of {minimum} or more"
+  },
+  "couponPage": {
+    "message": "Open coupon code page"
+  }
+}

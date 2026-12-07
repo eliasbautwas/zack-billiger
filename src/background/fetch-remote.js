@@ -262,7 +262,8 @@
         });
         let outcome = 'error';
         try {
-          const url = `${serviceUrl}/config?v=${encodeURIComponent(appVersion())}`;
+          const version = appVersion();
+          const url = version ? `${serviceUrl}/config?v=${encodeURIComponent(version)}` : `${serviceUrl}/config`;
           // ETag nur zusammen mit einer gespeicherten Konfiguration: ohne sie hilft 304 nicht.
           const headers = before.pi && before.etag ? { 'If-None-Match': before.etag } : {};
           const res = await fetchFn(url, { headers, credentials: 'omit', cache: 'no-store', signal: timeoutSignal(timeoutMs) });

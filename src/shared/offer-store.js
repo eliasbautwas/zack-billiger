@@ -206,29 +206,32 @@
      * [{ type: "details", id, currency, shipTo, profile, seenAt }] (seenAt in der
      * Nutzlast auf die Stunde abgerundet). Rückgabe: Zahl.
      */
-    putOutbox(entries, { share = false } = {}, now = Date.now()) {
+    putOutbox(entries, { share = false, allowed = () => true } = {}, now = Date.now()) {
       if (share !== true) return Promise.resolve(0);
       if (!Array.isArray(entries)) return Promise.reject(new TypeError('entries: Liste erwartet'));
       // Nur was der Suchdienst annähme: ein ungültiger Eintrag ließe sonst das ganze Paket
       // scheitern (etwa ein Preis unter sharePriceMin).
       const contract = catalogSchemas(this.params);
       return this._exclusive(async () => {
+        if (!(await allowed())) return 0;
         const put = [];
         for (const entry of entries) {
+          const search = entry?.searchTerm ? { searchTerm: entry.searchTerm } : {};
+          const termKey = search.searchTerm ? `\n${search.searchTerm}` : '';
           if (entry?.type === 'offer') {
             const row = this._offerRow(entry.candidate, entry.shipTo, now);
             if (!row) continue;
             const payload = { id: row.id, title: row.title, price: row.price, currency: row.currency, shipTo: row.shipTo,
-              seenAt: hourOf(now), categoryPath: row.categoryPath, imageId: row.imageId };
+              seenAt: hourOf(now), categoryPath: row.categoryPath, imageId: row.imageId, ...search };
             if (!validate(contract.SHARE_OFFER, payload).ok) continue;
-            put.push({ [KEY_PATH]: `offer|${row[KEY_PATH]}`, type: 'offer', payload, at: now });
+            put.push({ [KEY_PATH]: `offer|${row[KEY_PATH]}${termKey}`, type: 'offer', payload, at: now });
           } else if (entry?.type === 'bundle') {
             const row = bundleRow(entry.record, now);
             if (!row) continue;
-            const payload = publicBundle(mergeBundle(null, row));
+            const payload = { ...publicBundle(mergeBundle(null, row)), ...search };
             for (const field of USAGE_FIELDS) delete payload[field];
             if (!validate(contract.SHARE_BUNDLE, payload).ok) continue;
-            put.push({ [KEY_PATH]: `bundle|${row[KEY_PATH]}`, type: 'bundle', payload, at: now });
+            put.push({ [KEY_PATH]: `bundle|${row[KEY_PATH]}${termKey}`, type: 'bundle', payload, at: now });
           } else if (entry?.type === 'details') {
             const row = detailsRow(entry, now);
             if (!row) continue;
@@ -261,6 +264,10 @@
     removeOutbox(keys) {
       if (!Array.isArray(keys)) return Promise.reject(new TypeError('keys: Liste erwartet'));
       return this._exclusive(() => this._db.write([{ store: STORES.OUTBOX, delete: keys.map(String) }]));
+    }
+
+    clearOutbox() {
+      return this._exclusive(() => this._db.write([{ store: STORES.OUTBOX, clear: true }]));
     }
 
     /** Umfang: Zahl der wartenden Einträge. */

@@ -66,7 +66,8 @@
   const QUANTITY_INPUTS = ['[class*="quantity--"] input', '[class*="quantity"] input', 'input[class*="input-number"]'];
   // Währungszeichen der sichtbaren Preise; alles andere (auch „$“ allein) zeigt nichts.
   const SYMBOLS = { '€': 'EUR', EUR: 'EUR', US$: 'USD', '£': 'GBP', CHF: 'CHF', 'zł': 'PLN', 'Kč': 'CZK' };
-  const HINT = 'Gutscheine, Münzen und Einfuhrabgaben sind nicht enthalten.';
+  const { language, locale, message: t } = root.NOCHBILLIGER_I18N || require('../shared/i18n.js');
+  const HINT = t('totalHint');
   const EU = new Set(['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU', 'IE', 'IT',
     'LT', 'LU', 'LV', 'MT', 'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK']);
   // Abgabe je Lieferland: 3 € EU-Pauschalzoll + 2 € Abfertigungsgebühr, mit MwSt. des Lieferlands.
@@ -88,8 +89,6 @@
     'cła obliczane przy kasie', // pl
   ];
   const GOODS_LIMIT = 150; // Pauschale nur bis zu diesem Warenwert je Sendung
-  const feeHint = (text) => `Enthält ${text} Einfuhrabgaben (EU-Zoll und Abfertigungsgebühr), einmal je Artikel, `
-    + 'egal wie viele Stück. Gutscheine und Münzen sind nicht enthalten; den genauen Betrag nennt die Kasse.';
   const STYLE = 'display:inline-block !important; margin:0 0 0 8px !important; padding:0 !important; '
     + 'font-size:13px !important; font-weight:400 !important; line-height:1.3 !important; '
     + 'color:#8a8a8a !important; white-space:nowrap !important; vertical-align:baseline !important;';
@@ -231,7 +230,7 @@
   }
 
   function money(value, currency) {
-    return new Intl.NumberFormat('de-DE', { style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
+    return new Intl.NumberFormat(locale, { style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
   }
 
   /**
@@ -242,13 +241,13 @@
     if (!order || order.shipping === null) return null;
     const total = round2(order.unitPrice * order.quantity + order.shipping + (fee || 0));
     if (shown && same(total, shown.amount)) return null;
-    const what = !fee ? 'mit Versand' : order.shipping ? 'mit Versand und Zoll' : 'mit Zoll';
-    return `${money(total, order.currency)} ${what}`;
+    const key = !fee ? 'totalShipping' : order.shipping ? 'totalShippingAndDuty' : 'totalDuty';
+    return t(key, { price: money(total, order.currency) });
   }
 
   /** Tooltip der Anzeige: mit Abgabe deren Betrag, sonst der allgemeine Hinweis. */
   function hintOf(order, fee = null) {
-    return order && fee ? feeHint(money(fee, order.currency)) : HINT;
+    return order && fee ? t('totalFeeHint', { price: money(fee, order.currency) }) : HINT;
   }
 
   // ------------------------------------------------------------ Seite lesen
@@ -360,6 +359,7 @@
       if (!host) {
         host = doc.createElement('span');
         host.setAttribute('data-zack-billiger', 'price-total');
+        host.setAttribute('lang', language);
         host.style.cssText = STYLE;
       }
       const hint = hintOf(now.order, now.fee);
@@ -407,7 +407,8 @@
   if (typeof module === 'object' && module.exports) {
     module.exports = api;
   } else if (root.location && (ITEM_PATH.test(root.location.pathname) || KOMBI_PATH.test(root.location.pathname))) {
-    const tracker = createTracker({ window: root, document: root.document, kombi: KOMBI_PATH.test(root.location.pathname) });
+    // In Firefox ist event.source das Fenster, nicht das globale Objekt der isolierten Welt.
+    const tracker = createTracker({ window: root.window || root, document: root.document, kombi: KOMBI_PATH.test(root.location.pathname) });
     root.NOCHBILLIGER_PRICE_TOTAL = Object.freeze({ quantityFromDocument, get order() { return tracker.order; } });
     root.NOCHBILLIGER_FEATURE.register('priceTotal', displayFeature({ document: root.document, tracker }));
   }

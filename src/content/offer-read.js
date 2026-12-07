@@ -426,15 +426,17 @@
    * Angebote aus dem HTML einer Suchseite. Rückgabe: Liste, oder null, wenn die
    * Seite keine Suchdaten enthält (z. B. Sicherheitsabfrage statt Ergebnissen).
    */
-  async function parseSearchHtml(html, origin) {
+  async function parseSearchHtml(html, origin, { resultsOnly = false } = {}) {
     const start = html.indexOf(INIT_START);
     if (start < 0) return null;
     const end = html.indexOf(INIT_END, start);
     if (end < 0) return null;
     let data;
     try { data = JSON.parse(html.slice(start + INIT_START.length, end)); } catch { return null; }
-    const items = findItemList(data);
-    if (!items) return null;
+    // Bei einer Suchzuordnung zählt nur das Ergebnismodul, kein beliebiges itemList.
+    const root = data?.data?.root ?? data?.root;
+    const items = resultsOnly ? root?.fields?.mods?.itemList?.content : findItemList(data);
+    if (!Array.isArray(items)) return null;
     const offers = await Promise.all(items.map((item) => offerFromJson(item, origin).catch(() => null)));
     return offers.filter(Boolean);
   }
@@ -450,10 +452,10 @@
   }
 
   /** Suchdaten, die AliExpress in die aktuelle Seite eingebettet hat. */
-  async function readEmbeddedSearch(doc, origin) {
+  async function readEmbeddedSearch(doc, origin, options) {
     for (const script of doc.querySelectorAll('script:not([src])')) {
       const text = script.textContent;
-      if (text.includes(INIT_START)) return (await parseSearchHtml(text, origin)) || [];
+      if (text.includes(INIT_START)) return (await parseSearchHtml(text, origin, options)) || [];
     }
     return [];
   }

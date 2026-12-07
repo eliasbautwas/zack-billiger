@@ -45,7 +45,7 @@
   function createFetchPlanner({
     chrome, plan, contracts, shared = loadShared(), storeDb, remote,
     now = Date.now, random = Math.random, setTimer = setTimeout, clearTimer = clearTimeout,
-    diagnose = false, diagLog = null, log = (...a) => console.error(...a),
+    diagnose = false, diagLog = null, keepDiag = true, log = (...a) => console.error(...a),
   } = {}) {
     for (const [name, value] of Object.entries({ chrome, plan, contracts, shared, storeDb, remote })) {
       if (!value) throw new TypeError(`createFetchPlanner braucht ${name}`);
@@ -177,6 +177,7 @@
       ? { ...entry, runIds: entry.runIds.map((id) => String(id).replace(/^\d{6,}-(?=\d{10,}-)/, '')) } : entry);
 
     async function appendDiag(entries) {
+      if (!keepDiag) return;
       const list = (await get([KEYS.DIAG]))[KEYS.DIAG];
       // Auch ältere Einträge (vor dieser Bereinigung geschrieben) verlieren die Artikelnummer.
       const ring = (Array.isArray(list) ? list : []).concat(entries).map(withoutItem);
@@ -209,7 +210,7 @@
               await storeWrite(cmd);
               break;
             case 'diag':
-              if (cmd.entry && typeof cmd.entry === 'object') diags.push(cmd.entry);
+              if (keepDiag && cmd.entry && typeof cmd.entry === 'object') diags.push(cmd.entry);
               break;
             case 'count':
               await remote.count(cmd.transport, cmd.outcome, env.config.configVersion, env.config.trial === true);
@@ -479,6 +480,7 @@
 
     /** MESSAGES.FETCH_DIAG_EXPORT → { ok, entries, state: PanelView }. */
     function diagExport() {
+      if (!keepDiag) return Promise.resolve({ ok: true, entries: [] });
       return enqueue(async () => {
         const { state, env } = await loadEnv();
         const entries = (await get([KEYS.DIAG]))[KEYS.DIAG];
@@ -504,6 +506,7 @@
       fire({ type: 'boot' });
       // Ältere Protokolleinträge mit Artikelnummer in der Laufkennung einmal beim Start bereinigen.
       track(enqueue(async () => {
+        if (!keepDiag) return chrome.storage.local.remove(KEYS.DIAG);
         const list = (await get([KEYS.DIAG]))[KEYS.DIAG];
         if (!Array.isArray(list)) return;
         const clean = list.map(withoutItem);
@@ -528,7 +531,7 @@
   }
 
   /** Im Dienst: echte Teile zusammenstecken und starten (einmal). remote: der Konfigurationsabruf des Dienstes. */
-  function startFetchPlanner({ diagnose = false, diagLog = null, remote = null } = {}) {
+  function startFetchPlanner({ diagnose = false, diagLog = null, keepDiag = true, remote = null } = {}) {
     if (exported.current) return exported.current;
     const shared = root.NOCHBILLIGER_SHARED;
     const contracts = root.NOCHBILLIGER_FETCH_CONTRACTS;
@@ -539,7 +542,7 @@
       return null;
     }
     const storeDb = storeApi.createFetchStore({ indexedDB: root.indexedDB, contracts, persist: false });
-    const planner = createFetchPlanner({ chrome: root.chrome, plan, contracts, shared, storeDb, remote, diagnose, diagLog });
+    const planner = createFetchPlanner({ chrome: root.chrome, plan, contracts, shared, storeDb, remote, diagnose, diagLog, keepDiag });
     planner.start();
     exported.current = planner;
     return planner;

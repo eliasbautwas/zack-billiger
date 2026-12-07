@@ -13,6 +13,7 @@
 
 (function () {
   const { MESSAGES } = globalThis.NOCHBILLIGER_SHARED;
+  const { language, message: t, html, integer } = globalThis.NOCHBILLIGER_I18N;
   const HOST_ID = 'nochbilliger-kombi-bridge';
   const FEATURE_CONFIG_KEY = 'featureConfig';
   const GRID_SELECTORS = ['#card-list', '[class*="list--gallery--"]', '[class*="list--list--"]'];
@@ -164,7 +165,7 @@
     let hiddenCount = 0;
     let hiddenTiles = [];
     let recordingOn = ctx.setting('recording') === true;
-    let sharingOn = ctx.setting('sharing') === true;
+    let sharingOn = ctx.setting('saveOffers') === true;
     let bundleBarPaused = null; // unbekannt, bis storage antwortet: kein kurzes Aufblitzen
     let opening = false; // Übergabe läuft: ein Doppelklick öffnet keinen zweiten Tab
     let mounted = false;
@@ -174,17 +175,18 @@
     const currentQuery = () => B.searchQueryFromUrl(location.href, document.querySelector?.(SEARCH_INPUTS)?.value || '');
     const shouldShow = () => hiddenCount > 0 && Boolean(currentQuery()) && recordingOn && bundleBarPaused === false;
     const buttonTitle = () => (sharingOn
-      ? 'Suchbegriff direkt in der Kombi-Suche öffnen (fragt bei aktivem Teilen auch die gemeinsame Kombi-Datenbank ab)'
-      : 'Suchbegriff direkt in den Kombi-Knallern suchen');
+      ? t('bridgeSharedTip')
+      : t('bridgeLocalTip'));
 
     THEME.ensureFonts(document);
     const host = document.createElement('div');
     host.id = HOST_ID;
     host.setAttribute('data-zack-billiger', 'kombi-bridge');
+    host.setAttribute('lang', language);
     const shadow = host.attachShadow({ mode: 'open' });
-    shadow.innerHTML = `<style>${css(THEME)}</style><div class="wrap" role="region" aria-label="Kombi-Knaller-Suche">
+    shadow.innerHTML = `<style>${css(THEME)}</style><div class="wrap" role="region" aria-label="${html('bridgeRegion')}">
       <button type="button" class="bridge">
-        ${THEME.LOGO}<span class="label">Diese Suche in Kombi-Knallern</span><span class="count"></span>${ARROW_ICON}
+        ${THEME.LOGO}<span class="label">${html('bundleSearchHere')}</span><span class="count"></span>${ARROW_ICON}
       </button></div>`;
     const button = shadow.querySelector('button.bridge');
     const countEl = shadow.querySelector('.count');
@@ -212,7 +214,7 @@
       }
       if (mounted && !host.isConnected) remounts += 1;
       if (remounts > 2 * MAX_REMOUNTS) { ctx.disable(); return; }
-      const text = `(${hiddenCount} ausgeblendet)`;
+      const text = t('bridgeHidden', { n: integer(hiddenCount) });
       if (countEl.textContent !== text) countEl.textContent = text;
       const anchor = remounts <= MAX_REMOUNTS ? findGridAnchor(hiddenTiles) : null;
       if (anchor) {
@@ -314,8 +316,8 @@
     const onStorage = ctx.guard((changes, area) => {
       if (area !== 'local') return;
       if ('recording' in changes) recordingOn = changes.recording.newValue === true;
-      if ('sharing' in changes) {
-        sharingOn = changes.sharing.newValue === true;
+      if ('saveOffers' in changes) {
+        sharingOn = changes.saveOffers.newValue === true;
         button.setAttribute('title', buttonTitle());
       }
       if (FEATURE_CONFIG_KEY in changes) bundleBarPaused = changes[FEATURE_CONFIG_KEY].newValue?.features?.bundleBar === false;

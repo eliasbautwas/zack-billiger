@@ -1,0 +1,476 @@
+{
+  "locale": {
+    "message": "de"
+  },
+  "brand": {
+    "message": "Zack billiger"
+  },
+  "extensionDescription": {
+    "message": "Findet dasselbe Produkt auf AliExpress billiger, zeigt den Preis mit Versand und blendet Kombi-Knaller, Werbung und Pop-ups aus."
+  },
+  "extensionAction": {
+    "message": "Zack billiger – Preise vergleichen und AliExpress aufräumen"
+  },
+  "privacyUrl": {
+    "message": "https://zack-billiger.com/de/datenschutz.html"
+  },
+  "termsUrl": {
+    "message": "https://zack-billiger.com/de/nutzungsbedingungen.html"
+  },
+  "sharing": {
+    "message": "Angebote und Suchbegriffe speichern"
+  },
+  "sharingExplain": {
+    "message": "Was wird gespeichert?"
+  },
+  "sharingEnable": {
+    "message": "Speichern erlauben"
+  },
+  "terms": {
+    "message": "Nutzungsbedingungen"
+  },
+  "bundleSearch": {
+    "message": "Kombi-Knaller durchsuchen"
+  },
+  "bundleSearchHere": {
+    "message": "Diese Suche in Kombi-Knallern"
+  },
+  "couponCodes": {
+    "message": "Gutschein-Codes"
+  },
+  "popupOffTip": {
+    "message": "Aus: Zack billiger pausiert auf AliExpress und ruft den Suchdienst nicht ab."
+  },
+  "popupActive": {
+    "message": "Zack billiger an"
+  },
+  "popupCleanup": {
+    "message": "Aufräumen"
+  },
+  "popupBundleHideTip": {
+    "message": "Kombi-Knaller auf Startseite und Suche ausblenden"
+  },
+  "popupBundleHide": {
+    "message": "Kombi-Knaller ausblenden"
+  },
+  "popupAdsTip": {
+    "message": "Werbekarten, Timer und Knappheitshinweise ausblenden"
+  },
+  "popupAds": {
+    "message": "Werbung und Zeitdruck ausblenden"
+  },
+  "popupBlockTip": {
+    "message": "Pop-ups ausblenden, die von selbst aufgehen; mit „anzeigen“ holst du sie zurück"
+  },
+  "popupBlock": {
+    "message": "Pop-ups ausblenden"
+  },
+  "popupSave": {
+    "message": "Sparen"
+  },
+  "popupCompareTip": {
+    "message": "Zeigt „Zack billiger?“ auf Produktseiten. Für den Vergleich fragt Zack billiger nach deiner Erlaubnis zum Speichern."
+  },
+  "popupCompare": {
+    "message": "Preisvergleich auf Produktseiten"
+  },
+  "popupTotalTip": {
+    "message": "Klein neben dem Preis: was die gewählte Menge mit Versand kostet, wo belegt mit Einfuhrabgaben. Gutscheine und Münzen sind nicht enthalten"
+  },
+  "popupTotal": {
+    "message": "Preis mit Versand anzeigen"
+  },
+  "popupBundleSearchTip": {
+    "message": "Öffnet die Kombi-Knaller-Seite von AliExpress mit Suchfeld"
+  },
+  "popupSharingTip": {
+    "message": "Speichert Angebote und Suchbegriffe mit ihren Treffern bei Zack billiger. Die Erlaubnis gilt auch für Preisvergleich und Kombi-Suche."
+  },
+  "popupPrivacy": {
+    "message": "Datenschutz"
+  },
+  "welcomeTitle": {
+    "message": "Darf Zack billiger Angebote speichern?"
+  },
+  "welcomeLead": {
+    "message": "Für den Preisvergleich speichert Zack billiger die Angebote, die du auf AliExpress ansiehst, und deine Suchbegriffe mit den passenden Treffern."
+  },
+  "welcomeOffers": {
+    "message": "Gespeichert werden Angaben wie Variante, Preis, Versand und Lieferland sowie bei Suchtreffern dein Suchbegriff."
+  },
+  "welcomeDisclosure": {
+    "message": "Du kannst das Speichern jederzeit ausschalten."
+  },
+  "welcomePrivacy": {
+    "message": "Datenschutzerklärung"
+  },
+  "welcomeAllow": {
+    "message": "Ja, erlauben"
+  },
+  "welcomeSkip": {
+    "message": "Nein, danke"
+  },
+  "pausedAds": {
+    "message": "Werbung und Zeitdruck"
+  },
+  "pausedShipping": {
+    "message": "Preis mit Versand"
+  },
+  "pausedRead": {
+    "message": "Angebote lesen"
+  },
+  "pausedBundleSearch": {
+    "message": "Suche auf Kombi-Seiten"
+  },
+  "pausedBundleFeed": {
+    "message": "Kombi-Knaller nachladen"
+  },
+  "pausedChallenge": {
+    "message": "Preisvergleich nach Sicherheitsabfrage"
+  },
+  "popupPaused": {
+    "message": "Vorübergehend pausiert: {features}"
+  },
+  "popupSaveError": {
+    "message": "Einstellung konnte nicht gespeichert werden. Versuch es noch einmal."
+  },
+  "popupLoadError": {
+    "message": "Einstellungen konnten nicht geladen werden. Öffne das Popup erneut."
+  },
+  "welcomeSaveError": {
+    "message": "Die Auswahl konnte nicht gespeichert werden. Versuch es noch einmal."
+  },
+  "actionBundleOff": {
+    "message": "Kombi-Knaller werden ausgeblendet"
+  },
+  "actionBundleOn": {
+    "message": "Kombi-Knaller werden angezeigt"
+  },
+  "actionSharingOn": {
+    "message": "Speichern: erlaubt"
+  },
+  "actionSharingOff": {
+    "message": "Speichern: aus"
+  },
+  "actionOff": {
+    "message": "Ausgeschaltet"
+  },
+  "panelLabel": {
+    "message": "Zack billiger Preisvergleich"
+  },
+  "panelButton": {
+    "message": "Zack billiger?"
+  },
+  "panelButtonTip": {
+    "message": "Preis vergleichen"
+  },
+  "panelButtonBusy": {
+    "message": "Zack, zack …"
+  },
+  "panelButtonNone": {
+    "message": "Schon der beste Preis"
+  },
+  "close": {
+    "message": "Schließen"
+  },
+  "panelReference": {
+    "message": "Kombi-Knaller {price}"
+  },
+  "panelReferenceDuty": {
+    "message": "ohne Zoll"
+  },
+  "panelSame": {
+    "message": "Dasselbe Produkt"
+  },
+  "panelAlternative": {
+    "message": "Ähnliche Produkte"
+  },
+  "panelSameNone": {
+    "message": "Nirgends billiger gefunden."
+  },
+  "panelNone": {
+    "message": "Du hast schon den besten Preis."
+  },
+  "panelFailureTitle": {
+    "message": "Das hat nicht geklappt"
+  },
+  "panelDefault": {
+    "message": "Gerade nicht verfügbar – später noch mal versuchen."
+  },
+  "panelBudget": {
+    "message": "Tagesbudget erreicht – bitte morgen erneut suchen."
+  },
+  "panelRateLimit": {
+    "message": "Zu viele Vergleiche – bitte kurz warten."
+  },
+  "panelTimeout": {
+    "message": "Hat zu lange gedauert – noch mal versuchen."
+  },
+  "panelNoProfile": {
+    "message": "Artikeldaten nicht lesbar – Seite neu laden."
+  },
+  "panelNoContext": {
+    "message": "Land oder Währung nicht lesbar – Seite neu laden."
+  },
+  "panelOwnMissing": {
+    "message": "Artikel nicht gefunden – Seite neu laden."
+  },
+  "panelBlocked": {
+    "message": "AliExpress verlangt eine Sicherheitsprüfung."
+  },
+  "panelUpTo": {
+    "message": "bis {amount}"
+  },
+  "panelPer": {
+    "message": "/ {unit}"
+  },
+  "panelShipping": {
+    "message": "{amount} Versand"
+  },
+  "panelShippingSpan": {
+    "message": "Versand {low} bis {high}"
+  },
+  "panelFree": {
+    "message": "Versand frei"
+  },
+  "panelPiece": {
+    "message": "Stück"
+  },
+  "panelAffiliate": {
+    "message": "Enthält Affiliate-Links"
+  },
+  "panelConsentTitle": {
+    "message": "Preisvergleich braucht deine Erlaubnis"
+  },
+  "panelConsentSub": {
+    "message": "Erlaube Zack billiger, Angebote und Suchbegriffe zu speichern. Für den Vergleich erhält Zack billiger außerdem Angaben zu diesem Artikel und den dafür geladenen Treffern."
+  },
+  "panelFoundOne": {
+    "message": "{n} billiger"
+  },
+  "panelFoundOther": {
+    "message": "{n} billiger"
+  },
+  "panelWaiting": {
+    "message": "Gleich wird’s {emphasis}"
+  },
+  "panelWaitingEmphasis": {
+    "message": "billiger"
+  },
+  "panelPackPieceOne": {
+    "message": "{n} Stück"
+  },
+  "panelPackPieceOther": {
+    "message": "{n} Stück"
+  },
+  "waitStart1": {
+    "message": "Artikel wird beschnuppert …"
+  },
+  "waitStart2": {
+    "message": "Der Steckbrief wird aufgenommen …"
+  },
+  "waitStart3": {
+    "message": "Titel, Bild und Preis werden eingesackt …"
+  },
+  "waitStart4": {
+    "message": "Wir nehmen einmal Maß am Artikel …"
+  },
+  "waitUnderstanding1": {
+    "message": "Was ist das überhaupt? Die KI grübelt …"
+  },
+  "waitUnderstanding2": {
+    "message": "Der Buchstabensalat wird entziffert …"
+  },
+  "waitUnderstanding3": {
+    "message": "Wir geben dem Dingsbums einen Namen …"
+  },
+  "waitUnderstanding4": {
+    "message": "Die grauen Zellen werden angeworfen …"
+  },
+  "waitUnderstanding5": {
+    "message": "Wir übersetzen den Titel in Suchsprache …"
+  },
+  "waitUnderstanding6": {
+    "message": "Suchbegriffe werden ausgetüftelt …"
+  },
+  "waitUnderstanding7": {
+    "message": "Suchwörter werden aus dem Hut gezaubert …"
+  },
+  "waitCollecting1": {
+    "message": "Händler werden abgeklappert …"
+  },
+  "waitCollecting2": {
+    "message": "Wir werfen das große Schleppnetz aus …"
+  },
+  "waitCollecting3": {
+    "message": "Wir klopfen bei der Konkurrenz an …"
+  },
+  "waitCollecting4": {
+    "message": "Gleiches Teil, kleinerer Preis? Mal sehen …"
+  },
+  "waitCollecting5": {
+    "message": "Wir schicken die Suchhunde los …"
+  },
+  "waitCollecting6": {
+    "message": "Wir gehen mal kurz fremdsuchen …"
+  },
+  "waitCollecting7": {
+    "message": "Regale werden bis ganz hinten abgesucht …"
+  },
+  "waitCollecting8": {
+    "message": "Wir halten Ausschau nach Zwillingen …"
+  },
+  "waitCollecting9": {
+    "message": "Wir wühlen uns durch AliExpress …"
+  },
+  "waitJudging1": {
+    "message": "Wir spielen kurz Türsteher …"
+  },
+  "waitJudging2": {
+    "message": "Äpfel werden von Birnen getrennt …"
+  },
+  "waitJudging3": {
+    "message": "Der Beifang wird wieder freigelassen …"
+  },
+  "waitJudging4": {
+    "message": "Halbe Portionen werden aussortiert …"
+  },
+  "waitJudging5": {
+    "message": "Zubehör wird höflich rausgeworfen …"
+  },
+  "waitJudging6": {
+    "message": "Mogelpackungen fliegen raus …"
+  },
+  "waitJudging7": {
+    "message": "Mit fast gleich geben wir uns nicht ab …"
+  },
+  "waitJudging8": {
+    "message": "Wir lassen nur echte Zwillinge rein …"
+  },
+  "waitReading1": {
+    "message": "Wir holen kurz die Lesebrille raus …"
+  },
+  "waitReading2": {
+    "message": "Wir nehmen die Favoriten ins Einzelverhör …"
+  },
+  "waitReading3": {
+    "message": "Varianten werden abgeglichen …"
+  },
+  "waitReading4": {
+    "message": "Das Kleingedruckte wird gelesen …"
+  },
+  "waitReading5": {
+    "message": "Wir machen die Rechnung mit dem Versand …"
+  },
+  "waitReading6": {
+    "message": "Versand wird mitgerechnet, wir sind ja nicht naiv …"
+  },
+  "waitReading7": {
+    "message": "Wir rechnen, was unterm Strich steht …"
+  },
+  "waitReading8": {
+    "message": "Letzter Blick aufs Preisschild …"
+  },
+  "totalHint": {
+    "message": "Gutscheine, Münzen und Einfuhrabgaben sind nicht enthalten."
+  },
+  "totalFeeHint": {
+    "message": "Enthält {price} Einfuhrabgaben (EU-Zoll und Abfertigungsgebühr), einmal je Artikel, egal wie viele Stück. Gutscheine und Münzen sind nicht enthalten; den genauen Betrag nennt die Kasse."
+  },
+  "totalShipping": {
+    "message": "{price} mit Versand"
+  },
+  "totalShippingAndDuty": {
+    "message": "{price} mit Versand und Zoll"
+  },
+  "totalDuty": {
+    "message": "{price} mit Zoll"
+  },
+  "popupRestore": {
+    "message": "anzeigen"
+  },
+  "popupRestoreLabel": {
+    "message": "Ausgeblendete Pop-ups anzeigen"
+  },
+  "popupHiddenOne": {
+    "message": "{n} Pop-up ausgeblendet"
+  },
+  "popupHiddenOther": {
+    "message": "{n} Pop-ups ausgeblendet"
+  },
+  "popupHiddenTip": {
+    "message": "{status} · anzeigen"
+  },
+  "bridgeSharedTip": {
+    "message": "Öffnet diese Suche in der Kombi-Leiste. Mit deiner Erlaubnis sucht sie auch im gemeinsamen Angebotsbestand."
+  },
+  "bridgeLocalTip": {
+    "message": "Suchbegriff direkt in den Kombi-Knallern suchen"
+  },
+  "bridgeRegion": {
+    "message": "Kombi-Knaller-Suche"
+  },
+  "bridgeHidden": {
+    "message": "({n} ausgeblendet)"
+  },
+  "bundleSearchSubmit": {
+    "message": "Suchen"
+  },
+  "bundleConsent": {
+    "message": "Damit die Kombi-Suche den gemeinsamen Angebotsbestand nutzen kann, erlaube das Speichern bei Zack billiger."
+  },
+  "bundleLessRelevant": {
+    "message": "Weniger passend"
+  },
+  "bundleFindCheaper": {
+    "message": "Billiger finden"
+  },
+  "bundleSearching": {
+    "message": "Sucht …"
+  },
+  "bundleLoading": {
+    "message": "Noch nichts gefunden, lädt weitere Kombi-Knaller …"
+  },
+  "bundleNoMatch": {
+    "message": "Keine Treffer unter den geladenen Kombi-Knallern"
+  },
+  "bundleNoDeals": {
+    "message": "Noch keine Kombi-Knaller gelesen"
+  },
+  "couponCopied": {
+    "message": "Kopiert"
+  },
+  "couponSelected": {
+    "message": "Markiert"
+  },
+  "couponCodeCopied": {
+    "message": "{code} kopiert"
+  },
+  "couponCopy": {
+    "message": "Kopieren"
+  },
+  "couponCopyCode": {
+    "message": "{code} kopieren"
+  },
+  "couponOpen": {
+    "message": "Gutschein-Codes öffnen"
+  },
+  "couponCollapse": {
+    "message": "Gutschein-Codes einklappen"
+  },
+  "couponSave": {
+    "message": "{amount} sparen"
+  },
+  "coupons": {
+    "message": "Gutscheine"
+  },
+  "couponHigher": {
+    "message": "Noch {missing} bis {amount} Rabatt"
+  },
+  "couponMinimum": {
+    "message": "{discount} Rabatt ab {minimum}"
+  },
+  "couponPage": {
+    "message": "Code-Seite öffnen"
+  }
+}

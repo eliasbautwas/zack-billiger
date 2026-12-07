@@ -44,6 +44,7 @@
   const MAX_CALLS = 8;
   // Frist für das Kartenpaket der Browsersuche (der Dienst nimmt es ohne Modell oder API an).
   const CARDS_MS = 8000;
+  const MAX_RATE_RETRY_MS = 5000;
 
   const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
@@ -58,7 +59,7 @@
 
   // allowed(): Zustimmung (Hauptschalter und Teilen), unmittelbar vor jedem Aufruf erneut gefragt,
   // auch vor jeder Wiederholung: ein Widerruf während eines Laufs schickt nichts mehr.
-  function createCompareHandlers({ fetchImpl, serviceUrl = SEARCH_SERVICE_URL, timeoutMs = TIMEOUT_MS, callMs = CALL_MS, keepAlive = defaultKeepAlive, allowed = async () => true } = {}) {
+  function createCompareHandlers({ fetchImpl, serviceUrl = SEARCH_SERVICE_URL, timeoutMs = TIMEOUT_MS, callMs = CALL_MS, keepAlive = defaultKeepAlive, retryOnRateLimit = false, allowed = async () => true } = {}) {
     if (typeof fetchImpl !== 'function') throw new TypeError('createCompareHandlers braucht fetchImpl');
     const base = String(serviceUrl || '').replace(/\/+$/, '');
     // Laufende Vergleiche je runId: ein Abbruch spart dem Dienst Zeit und Geld.
@@ -84,7 +85,11 @@
           credentials: 'omit',
           signal: controller.signal,
         }), aborted]);
-        if (!response.ok) return { ok: false, reason: 'http', status: response.status };
+        if (!response.ok) {
+          const wait = retryOnRateLimit && response.status === 429
+            ? Number(response.headers?.get('retry-after')) * 1000 : 0;
+          return { ok: false, reason: 'http', status: response.status, ...(wait > 0 ? { wait } : {}) };
+        }
         let raw = null;
         try {
           raw = await Promise.race([response.json(), aborted]);
@@ -114,13 +119,28 @@
       running.set(request.runId, controller);
       const until = Date.now() + timeoutMs;
       const timer = setTimeout(() => controller.abort('timeout'), timeoutMs);
+      let retried = false;
       try {
         for (let calls = 1; ; calls += 1) {
           if (!(await allowed())) return { ok: false, reason: 'no_consent' };
           if (controller.signal.aborted) return { ok: false, reason: controller.signal.reason === 'timeout' ? 'timeout' : 'aborted' };
           const got = await once(request, controller.signal, Math.min(callMs, until - Date.now()));
           if (controller.signal.aborted) return { ok: false, reason: controller.signal.reason === 'timeout' ? 'timeout' : 'aborted' };
-          if (!('raw' in got)) return got;
+          if (!('raw' in got)) {
+            const { wait, ...failure } = got;
+            if (retried || !(wait > 0 && wait <= MAX_RATE_RETRY_MS && Date.now() + wait < until)) return failure;
+            retried = true;
+            await new Promise((resolve) => {
+              const done = () => {
+                clearTimeout(retryTimer);
+                controller.signal.removeEventListener('abort', done);
+                resolve();
+              };
+              const retryTimer = setTimeout(done, wait);
+              controller.signal.addEventListener('abort', done);
+            });
+            continue;
+          }
           const raw = got.raw;
           // Noch nicht fertig: derselbe Aufruf hängt sich beim Dienst wieder an den Vergleich.
           if (isObject(raw) && raw.pending === true && raw.live === true) {
@@ -165,7 +185,11 @@
           credentials: 'omit',
           signal: controller.signal,
         });
-        if (!response.ok) return { ok: false, reason: 'http', status: response.status };
+        if (!response.ok) {
+          const wait = retryOnRateLimit && response.status === 429
+            ? Number(response.headers?.get('retry-after')) * 1000 : 0;
+          return { ok: false, reason: 'http', status: response.status, ...(wait > 0 ? { wait } : {}) };
+        }
         const raw = await response.json();
         return isObject(raw) && K.CARD_STATUSES.includes(raw.status) ? { ok: true, status: raw.status } : { ok: false, reason: 'invalid' };
       } catch {
